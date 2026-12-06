@@ -3,6 +3,7 @@
 Ćwiczenie odmiany francuskich czasowników: program losuje czasownik, osobę i czas, a Ty wpisujesz formę. Odpowiedź jest sprawdzana od razu, a błędne formy wracają częściej, dopóki ich nie opanujesz. Wszystko działa offline.
 
 **▶ Strona:** https://sanglier26.github.io/conjug/
+
 **📱 Aplikacja na Androida (APK):** [pobierz najnowszą wersję](https://github.com/sanglier26/conjug/releases/latest/download/Conjugaison.apk) · [wszystkie wydania](https://github.com/sanglier26/conjug/releases)
 
 ## Co jest w środku
