@@ -233,6 +233,11 @@
   .appfoot a:hover { text-decoration: underline; }
   .appfoot .links span { margin: 0 6px; }
   body.compact .appfoot { order: 4; margin-top: 12px; }
+  .hintline { margin-top: 8px; padding: 7px 11px; border-radius: 9px; background: var(--warn-bg); font-size: 15px; }
+  .hintline b { color: var(--tc, var(--ink)); font-size: 17px; }
+  .hintline span { color: var(--muted); font-size: 13px; margin-left: 4px; }
+  #hintBtn:disabled { opacity: .4; }
+  body.compact .hintline { margin-top: 6px; padding: 5px 9px; }
   .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 60; display: flex; align-items: center; justify-content: center; padding: 20px; }
   .modal { background: var(--card); color: var(--ink); border-radius: 14px; padding: 18px; max-width: 380px; width: 100%; box-shadow: 0 20px 50px rgba(0,0,0,.3); }
   .modal p { margin: 0 0 6px; font-size: 16px; }
@@ -527,14 +532,16 @@
         <input id="answer" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Twoja odpowiedź">
         <button id="checkBtn" class="primary">Sprawdź</button>
       </div>
+      <div class="hintline hidden" id="hintLine"></div>
 
       <div class="keys" id="keys"></div>
-      <p class="hint desk">Skróty: cyfry 1–0 wstawiają znaki z przycisków · Enter = sprawdź / dalej · Enter na pustym polu lub Esc = nie wiem</p>
+      <p class="hint desk">Skróty: cyfry 1–0 wstawiają znaki z przycisków · Enter = sprawdź / dalej · Enter na pustym polu lub Esc = nie wiem · ? = podpowiedź</p>
 
       <div id="slotFb"><div class="feedback" id="feedback"></div></div>
 
       <div class="actions">
         <button id="dunnoBtn">Nie wiem</button>
+        <button id="hintBtn">💡 Podpowiedź</button>
         <button id="tableBtn" class="hidden">Pokaż całą odmianę</button>
         <span class="spacer"></span>
         <button id="nextBtn" class="primary hidden">Dalej →</button>
@@ -1370,6 +1377,10 @@ function nextQuestion(opts) {
   $("tableBtn").classList.add("hidden");
   $("nextBtn").classList.add("hidden");
   $("dunnoBtn").classList.remove("hidden");
+  $("hintBtn").classList.remove("hidden");
+  $("hintLine").classList.add("hidden");
+  $("hintLine").innerHTML = "";
+  hintUsed = false;
   $("checkBtn").disabled = false;
   updateAnswerHint();
   input.readOnly = false;
@@ -1413,6 +1424,7 @@ function nextQuestion(opts) {
   $("trans").textContent = v.pl;
   $("transIn").textContent = v.pl;
   $("pron").textContent = promptLabel(it.p, fem, it.t);
+  updateHintBtn();
   if (!noFocus && !$("tab-practice").classList.contains("hidden")) input.focus();
 }
 
@@ -1424,13 +1436,19 @@ function finish(res, userText) {
   input.readOnly = true;
   $("checkBtn").disabled = true;
   $("dunnoBtn").classList.add("hidden");
+  $("hintBtn").classList.add("hidden");
   $("nextBtn").classList.remove("hidden");
   $("tableBtn").classList.remove("hidden");
 
   session.all++;
   store.tot[tense] = store.tot[tense] || [0, 0];
   store.tot[tense][1]++;
-  if (good) {
+  if (good && hintUsed) {
+    // dobrze, ale z podpowiedzią: liczy się jako poprawna, nie wydłuża serii i forma nadal wraca do powtórki
+    session.ok++;
+    store.tot[tense][0]++;
+    store.err[key] = Math.max(store.err[key] || 0, 1);
+  } else if (good) {
     session.ok++; session.streak++;
     store.tot[tense][0]++;
     store.best = Math.max(store.best || 0, session.streak);
@@ -1446,7 +1464,7 @@ function finish(res, userText) {
   const cls = good ? "ok" : (res.status === "accent" || res.status === "agree") ? "warn" : "bad";
   input.className = cls;
   const head = {
-    ok: "Dobrze!",
+    ok: hintUsed ? "Dobrze — z podpowiedzią" : "Dobrze!",
     accent: "Prawie — błąd w akcentach",
     agree: "Prawie — brak uzgodnienia",
     aux: "Zły czasownik posiłkowy",
@@ -1856,6 +1874,9 @@ input.addEventListener("keydown", ev => {
     if (answered) nextQuestion();
     else if (!input.value.trim()) doDunno();   // puste pole + Enter = „Nie wiem”
     else doCheck();
+  } else if (ev.key === "?") {
+    ev.preventDefault();
+    doHint();
   } else if (ev.key === "Escape") {
     ev.preventDefault();
     doDunno();
@@ -1978,8 +1999,63 @@ if (/^https?:$/.test(location.protocol) && "serviceWorker" in navigator) {
   }).catch(() => {});
 }
 
+/* ---------- podpowiedź: temat formy (radical), do którego dopisuje się końcówkę ---------- */
+const HINT_END = {
+  imp:  [["ais", "ais", "ait", "ions", "iez", "aient"]],
+  fut:  [["ai", "as", "a", "ons", "ez", "ont"]],
+  cond: [["ais", "ais", "ait", "ions", "iez", "aient"]],
+  subj: [["e", "es", "e", "ions", "iez", "ent"]],
+  pres_g1: [["e", "es", "e", "ons", "ez", "ent"]],
+  pres_g2: [["is", "is", "it", "issons", "issez", "issent"]],
+  pres_g3: [["s", "s", "t", "ons", "ez", "ent"], ["x", "x", "t", "ons", "ez", "ent"], ["s", "s", "", "ons", "ez", "ent"], ["e", "es", "e", "ons", "ez", "ent"]]
+};
+const HINT_IRREGULAR = { pres: ["être", "avoir", "aller"], subj: ["être", "avoir", "aller"] };
+// Zwraca { prefill, label, ending? } albo null, gdy forma jest nieregularna (nie da się jej zbudować z tematu i zwykłej końcówki)
+function hintFor(v, tense, p, fem) {
+  const ans = answerFor(v, tense, p, fem);
+  if (tense === "pc") {
+    const aux = AUX[v.aux][p];
+    return { prefill: aux + " ", label: aux + " …", note: "czasownik posiłkowy " + v.aux + "; dopisz participe passé" };
+  }
+  if ((HINT_IRREGULAR[tense] || []).includes(v.inf)) return null;
+  const form = ans.shown;
+  const sets = tense === "pres" ? HINT_END["pres_" + (v.g === 2 ? "g2" : v.g === 3 ? "g3" : "g1")] : HINT_END[tense];
+  // najkrótszy temat spośród pasujących wzorców końcówek (ouvres → ouvr-, nie ouvre-);
+  // forma bez końcówki (il prend) nie dostaje podpowiedzi — temat byłby całą odpowiedzią
+  let stem = null;
+  for (const set of sets) {
+    const end = set[p];
+    if (end && form.endsWith(end) && form.length > end.length + 1) {
+      const st = form.slice(0, form.length - end.length);
+      if (stem === null || st.length < stem.length) stem = st;
+    }
+  }
+  return stem === null ? null : { prefill: stem, label: stem + "‑", note: "temat — dopisz końcówkę" };
+}
+let hintUsed = false;
+function updateHintBtn() {
+  const h = current ? hintFor(current.v, current.tense, current.p, current.fem) : null;
+  const b = $("hintBtn");
+  b.disabled = !h;
+  b.title = h ? "Pokaż temat formy (skrót: ?)" : "Brak podpowiedzi — ta forma jest nieregularna";
+}
+function doHint() {
+  if (!current || answered || hintUsed) return;
+  const h = hintFor(current.v, current.tense, current.p, current.fem);
+  if (!h) return;
+  hintUsed = true;
+  $("hintLine").innerHTML = '💡 <b>' + esc(h.label) + '</b> <span>' + esc(h.note) + "</span>";
+  $("hintLine").classList.remove("hidden");
+  $("hintBtn").disabled = true;
+  input.value = h.prefill;
+  input.classList.remove("ok", "bad", "warn");
+  input.focus();
+  input.setSelectionRange(input.value.length, input.value.length);
+}
+$("hintBtn").addEventListener("click", doHint);
+
 /* ---------- wersja ---------- */
-const APP_VERSION = "0.6.0", APP_DATE = "2026-12-06";
+const APP_VERSION = "0.7.0", APP_DATE = "2026-12-06";
 $("appVer").textContent = APP_VERSION;
 $("appDate").textContent = APP_DATE;
 
