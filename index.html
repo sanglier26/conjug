@@ -1,0 +1,1997 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f3a7a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Odmiana czasowników francuskich</title>
+<style>
+  :root {
+    --bg: #f4f2ee;
+    --card: #ffffff;
+    --ink: #1d1f24;
+    --muted: #6b6f78;
+    --line: #e2dfd8;
+    --accent: #1f3a7a;
+    --accent-ink: #ffffff;
+    --ok: #1f7a4a;
+    --ok-bg: #e6f4ec;
+    --bad: #b3261e;
+    --bad-bg: #fbe9e7;
+    --warn: #8a5a00;
+    --warn-bg: #fff4dc;
+    --key: #f0eee9;
+    --t-pres: #1f5fbf;
+    --t-pc: #1f7a4a;
+    --t-imp: #a35d00;
+    --t-subj: #7a3aa8;
+    --t-pres-fill: #1f5fbf;
+    --t-pc-fill: #1d7a47;
+    --t-imp-fill: #c86a00;
+    --t-subj-fill: #7a3aa8;
+    --t-fut: #0b7285;
+    --t-fut-fill: #0b7285;
+    --t-cond: #c2255c;
+    --t-cond-fill: #c2255c;
+    --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14161a;
+      --card: #1e2127;
+      --ink: #eceef2;
+      --muted: #9aa0ab;
+      --line: #2e323a;
+      --accent: #8fb0ff;
+      --accent-ink: #10131a;
+      --ok: #6fd39b;
+      --ok-bg: #16301f;
+      --bad: #ff8a80;
+      --bad-bg: #3a1c1a;
+      --warn: #ffcb6b;
+      --warn-bg: #3a2d12;
+      --key: #2a2e36;
+      --t-pres: #8fb0ff;
+      --t-pc: #6fd39b;
+      --t-imp: #ffb35c;
+      --t-subj: #d3a0ff;
+      --t-pres-fill: #2e5fb8;
+      --t-pc-fill: #237a4c;
+      --t-imp-fill: #b06000;
+      --t-subj-fill: #7d45ad;
+      --t-fut: #66d9e8;
+      --t-fut-fill: #0c7a8a;
+      --t-cond: #ff8fab;
+      --t-cond-fill: #b02a5b;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-text-size-adjust: 100%;
+  }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 14px 14px 40px; }
+  header {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin-bottom: 12px;
+  }
+  header h1 { font-size: 17px; margin: 0; font-weight: 650; letter-spacing: .2px; }
+  header h1 span { color: var(--muted); font-weight: 500; }
+  #settingsBtn { white-space: nowrap; flex-shrink: 0; }
+  @media (max-width: 420px) { header h1 span { display: none; } }
+  button {
+    font: inherit; color: inherit; cursor: pointer;
+    border: 1px solid var(--line); background: var(--card);
+    border-radius: 10px; padding: 8px 12px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:hover { border-color: var(--muted); }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+  button.ghost { background: transparent; }
+  button:disabled { opacity: .45; cursor: default; }
+
+  .statbar {
+    display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13.5px; color: var(--muted);
+    margin: 0 2px 10px;
+  }
+  .statbar b { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 18px 18px 16px; box-shadow: 0 1px 2px rgba(0,0,0,.04);
+  }
+  .meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+  .chip {
+    display: inline-block; font-size: 12.5px; font-weight: 600; padding: 3px 9px; border-radius: 999px;
+    border: 1px solid currentColor;
+  }
+  .chip.t-pres { color: var(--t-pres); }
+  .chip.t-pc { color: var(--t-pc); }
+  .chip.t-imp { color: var(--t-imp); }
+  .chip.t-subj { color: var(--t-subj); }
+  .chip.grp { color: var(--muted); font-weight: 500; }
+
+  .verb { font-size: 34px; font-weight: 700; line-height: 1.1; margin: 4px 0 2px; }
+  .trans { color: var(--muted); font-size: 15px; margin-bottom: 14px; }
+
+  /* kolor bieżącego czasu: --tc (tekst/obramowanie), --tf (wypełnienie kafelka) */
+  .card.t-pres { --tc: var(--t-pres); --tf: var(--t-pres-fill); }
+  .card.t-pc   { --tc: var(--t-pc);   --tf: var(--t-pc-fill); }
+  .card.t-imp  { --tc: var(--t-imp);  --tf: var(--t-imp-fill); }
+  .card.t-subj { --tc: var(--t-subj); --tf: var(--t-subj-fill); }
+  .card.t-fut  { --tc: var(--t-fut);  --tf: var(--t-fut-fill); }
+  .card.t-cond { --tc: var(--t-cond); --tf: var(--t-cond-fill); }
+  .wrap > section > .card + .card { margin-top: 12px; }
+
+  /* zakładki */
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: var(--key); padding: 4px; border-radius: 12px; margin-bottom: 12px; }
+  .tabs button { border: none; background: transparent; padding: 9px 6px; font-weight: 600; font-size: 14.5px; border-radius: 9px; white-space: nowrap; }
+  .tabs button.on { background: var(--card); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+
+  /* liczba mnoga: potrójna obwódka */
+  .tile.person .lbl b { color: var(--ink); font-weight: 800; }
+
+  /* lista z checkboxami (czasy) */
+  .ms { position: relative; }
+  .ms-btn {
+    width: 100%; text-align: left; display: flex; align-items: center; gap: 8px;
+    font-size: 15.5px; font-weight: 600; text-transform: none; letter-spacing: 0;
+    border: 2px solid var(--line); border-radius: 10px; padding: 8px 30px 8px 10px; background: var(--card); color: var(--ink);
+    background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+    background-position: calc(100% - 16px) 50%, calc(100% - 11px) 50%; background-size: 5px 5px; background-repeat: no-repeat;
+    min-height: 42px;
+  }
+  .ms-btn.fixed { border-color: var(--ink); }
+  .ms-btn .lab { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ms-btn .dots { display: inline-flex; gap: 2px; flex-shrink: 0; }
+  .ms-btn .dots i { width: 7px; height: 14px; border-radius: 2px; display: block; }
+  .ms-btn.fx-pres { border-color: var(--t-pres-fill); color: var(--t-pres); }
+  .ms-btn.fx-pc   { border-color: var(--t-pc-fill);   color: var(--t-pc); }
+  .ms-btn.fx-imp  { border-color: var(--t-imp-fill);  color: var(--t-imp); }
+  .ms-btn.fx-fut  { border-color: var(--t-fut-fill);  color: var(--t-fut); }
+  .ms-btn.fx-cond { border-color: var(--t-cond-fill); color: var(--t-cond); }
+  .ms-btn.fx-subj { border-color: var(--t-subj-fill); color: var(--t-subj); }
+  .ms-pop {
+    position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; width: min(330px, calc(100vw - 28px));
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.18); text-transform: none; letter-spacing: 0; color: var(--ink); font-weight: 400;
+  }
+  .ms-pop.left { left: 0; right: auto; }
+  .ms-row .pic { width: 44px; height: 28px; flex-shrink: 0; display: flex; align-items: center; color: var(--ink); }
+  .ms-row .pic svg { width: 44px; height: 28px; }
+  .ms-sep { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; padding: 6px 8px 2px; }
+  .ms-row { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 8px; cursor: pointer; }
+  .ms-row:hover { background: var(--key); }
+  .ms-row input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); flex-shrink: 0; }
+  .ms-row .sw { width: 12px; height: 28px; border-radius: 3px; flex-shrink: 0; }
+  .ms-row .txt { display: flex; flex-direction: column; line-height: 1.2; }
+  .ms-row .txt b { font-size: 15px; }
+  .ms-row .txt small { font-size: 12.5px; color: var(--muted); }
+  .ms-row.t-pres .sw { background: var(--t-pres-fill); } .ms-row.t-pres input { accent-color: var(--t-pres-fill); }
+  .ms-row.t-pc .sw { background: var(--t-pc-fill); }     .ms-row.t-pc input { accent-color: var(--t-pc-fill); }
+  .ms-row.t-imp .sw { background: var(--t-imp-fill); }   .ms-row.t-imp input { accent-color: var(--t-imp-fill); }
+  .ms-row.t-fut .sw { background: var(--t-fut-fill); }   .ms-row.t-fut input { accent-color: var(--t-fut-fill); }
+  .ms-row.t-cond .sw { background: var(--t-cond-fill); } .ms-row.t-cond input { accent-color: var(--t-cond-fill); }
+  .ms-row.t-subj .sw { background: var(--t-subj-fill); } .ms-row.t-subj input { accent-color: var(--t-subj-fill); }
+  .ms-foot { display: flex; gap: 6px; padding: 6px 4px 2px; border-top: 1px solid var(--line); margin-top: 4px; }
+  .ms-foot button { font-size: 13.5px; padding: 6px 10px; }
+  .spacer { flex: 1; }
+
+  /* zakładka Czasowniki */
+  .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .row-between h2 { margin: 0; font-size: 17px; }
+  .muted { color: var(--muted); font-size: 14px; }
+  .setcard { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .setcard.active { border-color: var(--accent); }
+  .setcard.editing { background: var(--key); }
+  .sc-main { flex: 1; min-width: 0; }
+  .sc-name { font-weight: 700; }
+  .sc-sub { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sc-btns { display: flex; gap: 6px; flex-shrink: 0; }
+  .sc-btns button { padding: 6px 10px; font-size: 14px; }
+  input.text {
+    width: 100%; font: inherit; font-size: 16px; padding: 10px 12px; margin-bottom: 8px;
+    border: 2px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); outline: none;
+  }
+  input.text:focus { border-color: var(--accent); }
+  #setName { font-weight: 600; }
+  .filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 8px; }
+  .fchip { font-size: 13.5px; padding: 5px 10px; border-radius: 999px; }
+  .fchip.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .bulk { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; }
+  .bulk button { font-size: 13.5px; padding: 6px 10px; white-space: nowrap; }
+  .selcount { font-weight: 700; color: var(--accent); font-size: 14.5px; }
+  .vlist { border: 1px solid var(--line); border-radius: 10px; max-height: 58vh; overflow-y: auto; }
+  .vrow { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-bottom: 1px solid var(--line); cursor: pointer; user-select: none; }
+  .vrow:hover { background: var(--key); }
+  .vrow .cb { width: 20px; height: 20px; border: 2px solid var(--muted); border-radius: 5px; flex-shrink: 0; position: relative; }
+  .vrow.on .cb { background: var(--accent); border-color: var(--accent); }
+  .vrow.on .cb::after { content: ""; position: absolute; left: 5px; top: 1px; width: 5px; height: 10px; border: solid var(--accent-ink); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+  .vrow .vi { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+  .vrow .vi b { font-size: 16px; }
+  .vrow .vpl { font-size: 13.5px; color: var(--muted); }
+  .vrow .tier { font-size: 11px; color: var(--t-imp); margin-left: -4px; }
+  .badge { font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 6px; background: var(--key); color: var(--muted); flex-shrink: 0; }
+  .badge.b-g1 { color: var(--t-pres); } .badge.b-g2 { color: var(--t-pc); } .badge.b-g3 { color: var(--t-cond); } .badge.b-exc { color: var(--t-imp); }
+  .conjbtn { padding: 3px 9px; font-size: 13px; flex-shrink: 0; }
+  .conjgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 10px; background: var(--key); border-bottom: 1px solid var(--line); font-size: 13.5px; }
+  .conjgrid .cg-h { font-weight: 700; margin-bottom: 3px; font-size: 12.5px; }
+  .cg.t-pres .cg-h { color: var(--t-pres); } .cg.t-pc .cg-h { color: var(--t-pc); } .cg.t-imp .cg-h { color: var(--t-imp); }
+  .cg.t-fut .cg-h { color: var(--t-fut); } .cg.t-cond .cg-h { color: var(--t-cond); } .cg.t-subj .cg-h { color: var(--t-subj); }
+  @media (max-width: 560px) { .conjgrid { grid-template-columns: repeat(2, 1fr); } }
+  .edbar { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  button.danger { color: var(--bad); border-color: var(--bad); }
+  .tstats { grid-template-columns: repeat(2, 1fr); }
+  .appfoot { margin-top: 22px; padding: 14px 2px 4px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); text-align: center; line-height: 1.7; }
+  .appfoot b { color: var(--ink); font-weight: 600; }
+  .appfoot a { color: var(--accent); text-decoration: none; font-weight: 600; }
+  .appfoot a:hover { text-decoration: underline; }
+  .appfoot .links span { margin: 0 6px; }
+  body.compact .appfoot { order: 4; margin-top: 12px; }
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 60; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .modal { background: var(--card); color: var(--ink); border-radius: 14px; padding: 18px; max-width: 380px; width: 100%; box-shadow: 0 20px 50px rgba(0,0,0,.3); }
+  .modal p { margin: 0 0 6px; font-size: 16px; }
+  button.danger-fill { background: var(--bad); border-color: var(--bad); color: #fff; }
+  .toast {
+    position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 50;
+    background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-size: 14.5px; font-weight: 600;
+    box-shadow: 0 6px 20px rgba(0,0,0,.25); max-width: calc(100vw - 30px);
+  }
+  /* przełącznik układu */
+  .layoutsw { display: inline-flex; background: var(--key); border-radius: 10px; padding: 3px; gap: 2px; flex-shrink: 0; }
+  .layoutsw button { border: none; background: transparent; padding: 5px 9px; border-radius: 8px; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; color: var(--muted); }
+  .layoutsw button.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  @media (max-width: 420px) { .layoutsw button span { display: none; } }
+  .tabs { grid-template-columns: repeat(4, 1fr); }
+  .tabs button i { font-style: normal; }
+  @media (max-width: 480px) { .tabs button { font-size: 13.5px; padding: 9px 2px; } .tabs button i { display: none; } }
+
+  /* układ dwukolumnowy */
+  .pright { display: none; }
+  body.two .wrap { max-width: 1140px; }
+  body.two .pgrid { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  body.two .pright { display: flex; flex-direction: column; gap: 12px; position: sticky; top: 12px; }
+  body.two #tableBtn { display: none; }
+  .card.side h3 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .card.side .feedback { margin-top: 0; }
+  .card.side .statbar { margin-bottom: 12px; }
+  .card.side .modes { margin-bottom: 0; }
+  body.two #answerCard { border-top: 7px solid var(--tc, var(--line)); }
+  body.two #answerCard.t-pres { --tc: var(--t-pres); } body.two #answerCard.t-pc { --tc: var(--t-pc); }
+  body.two #answerCard.t-imp { --tc: var(--t-imp); } body.two #answerCard.t-fut { --tc: var(--t-fut); }
+  body.two #answerCard.t-cond { --tc: var(--t-cond); } body.two #answerCard.t-subj { --tc: var(--t-subj); }
+
+  /* Nauka */
+  .learn { display: grid; gap: 12px; }
+  body.two .learn { grid-template-columns: 1fr 1fr; }
+  body.two .learn .intro { grid-column: 1 / -1; }
+  .lcard { border-left: 7px solid var(--tc, var(--line)); }
+  .lcard.intro { border-left-color: var(--accent); }
+  .lcard h2 { margin: 0; font-size: 19px; color: var(--tc, var(--ink)); }
+  .lcard.intro h2 { color: var(--ink); margin-bottom: 6px; }
+  .lcard ul { margin: 0; padding-left: 18px; font-size: 14.5px; }
+  .lcard li { margin: 4px 0; }
+  .lhead { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+  .lsub { font-size: 13px; color: var(--muted); }
+  .lplay { background: var(--tf); color: #fff; border-color: var(--tf); font-weight: 700; font-size: 14px; padding: 6px 12px; flex-shrink: 0; }
+  .lhow { margin: 0 0 8px; font-size: 15px; }
+  .lex { margin: 8px 0 0; font-size: 15px; font-style: italic; }
+  .lex span { font-style: normal; color: var(--muted); font-size: 13px; margin-right: 4px; }
+  .lexc { margin: 8px 0 0; font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+  .lexc b { color: var(--ink); }
+  table.ends { width: 100%; border-collapse: collapse; font-size: 14px; table-layout: fixed; }
+  table.ends th, table.ends td { padding: 5px 3px; text-align: center; border-bottom: 1px solid var(--line); }
+  table.ends tr:first-child th { font-size: 12px; color: var(--muted); font-weight: 600; }
+  table.ends th:first-child { width: 30%; text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; }
+  table.ends td { font-weight: 700; color: var(--tc); }
+  @media (max-width: 480px) {
+    table.ends { font-size: 12px; }
+    table.ends td { letter-spacing: -.3px; padding: 5px 1px; }
+    table.ends th:first-child { width: 19%; font-size: 10.5px; }
+    .lcard { padding-left: 12px; padding-right: 12px; }
+  }
+  /* linia czasownika: ikonka grupy + czasownik + tłumaczenie (tylko w kompakcie) */
+  .verbline { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .gico, .trans-in { display: none; }
+  .gico {
+    align-self: center; flex-shrink: 0; width: 24px; height: 24px; border-radius: 7px; font-size: 13px; font-weight: 800;
+    align-items: center; justify-content: center; background: var(--key); border: 2px solid currentColor;
+  }
+  .gico.g-g1 { color: var(--t-pres); } .gico.g-g2 { color: var(--t-pc); } .gico.g-g3 { color: var(--t-cond); } .gico.g-exc { color: var(--t-imp); }
+
+  /* tryb kompaktowy: od góry od razu zadanie; ustawienia, sesja, zakładki i nagłówek na dole */
+  body.compact .wrap { display: flex; flex-direction: column; padding-top: 10px; }
+  body.compact .wrap > section { order: 1; }
+  body.compact .tabs { order: 2; margin: 14px 0 0; }
+  body.compact header { order: 3; margin: 14px 2px 0; }
+  body.compact #slotBottom { margin-top: 12px; }
+  body.compact #slotBottom .modes { margin-bottom: 8px; }
+  body.compact .meta, body.compact #trans, body.compact .hint.desk { display: none; }
+  body.compact .gico { display: inline-flex; }
+  body.compact .trans-in { display: inline; color: var(--muted); font-size: 15px; }
+  body.compact .verb { font-size: 27px; margin: 0; }
+  body.compact .verbline { margin-bottom: 10px; }
+  body.compact #quiz { padding: 12px 14px 12px; }
+  body.compact .tiles { gap: 8px; margin-bottom: 10px; }
+  body.compact .tile { flex-direction: row; align-items: center; gap: 8px; min-height: 0; padding: 6px 10px; }
+  body.compact .tile .lbl, body.compact .tile .small { display: none; }
+  body.compact .tile .big, body.compact .tile.person .big { font-size: 18px; }
+  body.compact .tile svg { width: auto; height: 26px; }
+  body.compact .keys { margin-top: 8px; gap: 5px; }
+  body.compact .keys button { padding: 7px 0; }
+  body.compact .statbar { margin-bottom: 6px; }
+  body.compact .modes { gap: 6px 8px; margin-bottom: 8px; }
+  body.compact .mode { gap: 1px; font-size: 10.5px; }
+  body.compact .mode select, body.compact .ms-btn { padding-top: 6px; padding-bottom: 6px; min-height: 38px; font-size: 14px; }
+
+  #quiz { border-top: 7px solid var(--tc, var(--line)); transition: border-color .2s; }
+
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .tile {
+    display: flex; align-items: center; gap: 10px; min-height: 76px;
+    border-radius: 12px; padding: 10px 12px;
+  }
+  .tile svg { flex-shrink: 0; display: block; }
+  .tile .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; opacity: .8; font-weight: 600; }
+  .tile .big { font-size: 21px; font-weight: 800; line-height: 1.1; }
+  .tile .small { font-size: 13px; line-height: 1.25; margin-top: 2px; opacity: .9; }
+  .tile.tense { background: var(--tf); color: #fff; }
+  .tile.person { background: var(--key); color: var(--ink); border: 2px solid var(--ink); }
+  .tile.person .big { font-size: 24px; }
+  .tile.person .pl { font-weight: 700; color: var(--tc); }
+  .tile.person svg { color: var(--ink); }
+  .pop { animation: pop .28s ease-out; }
+  @keyframes pop { from { transform: scale(.94); opacity: .3; } to { transform: scale(1); opacity: 1; } }
+  @media (max-width: 420px) {
+    .tile { flex-direction: column; align-items: flex-start; gap: 4px; padding: 9px 10px; }
+    .tile .big { font-size: 19px; }
+    .tile.person .big { font-size: 21px; }
+  }
+
+  .inrow { display: flex; align-items: stretch; gap: 8px; }
+  .pron {
+    display: flex; align-items: center; white-space: nowrap;
+    font-size: 21px; font-weight: 800; color: var(--tc, var(--muted)); padding: 0 2px;
+  }
+  #answer {
+    flex: 1; min-width: 0; font: inherit; font-size: 21px; padding: 10px 12px;
+    border: 2px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink);
+    outline: none;
+  }
+  #answer:focus { border-color: var(--tc, var(--accent)); }
+  #answer.ok { border-color: var(--ok); background: var(--ok-bg); }
+  #answer.bad { border-color: var(--bad); background: var(--bad-bg); }
+  #answer.warn { border-color: var(--warn); background: var(--warn-bg); }
+  #checkBtn { min-width: 92px; background: var(--tf, var(--accent)); border-color: var(--tf, var(--accent)); color: #fff; }
+
+  .keys { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin: 12px 0 4px; }
+  .keys button {
+    position: relative; padding: 9px 0; font-size: 19px; background: var(--key); border-color: transparent;
+    touch-action: manipulation; user-select: none; -webkit-user-select: none;
+  }
+  .keys button:active { transform: translateY(1px); filter: brightness(.95); }
+  .keys button small {
+    position: absolute; top: 2px; right: 5px; font-size: 10px; color: var(--muted);
+  }
+  .hint { font-size: 12.5px; color: var(--muted); margin: 2px 0 0; }
+  @media (max-width: 420px) {
+    .keys { grid-template-columns: repeat(8, 1fr); gap: 5px; }
+    .keys button { font-size: 18px; padding: 10px 0; }
+    .keys button small { display: none; }
+    .hint.desk { display: none; }
+    .verb { font-size: 30px; }
+  }
+
+  .feedback { margin-top: 14px; border-radius: 10px; padding: 12px 14px; display: none; }
+  .feedback.show { display: block; }
+  .feedback.ok { background: var(--ok-bg); }
+  .feedback.bad { background: var(--bad-bg); }
+  .feedback.warn { background: var(--warn-bg); }
+  .feedback .head { font-weight: 700; margin-bottom: 2px; }
+  .feedback.ok .head { color: var(--ok); }
+  .feedback.bad .head { color: var(--bad); }
+  .feedback.warn .head { color: var(--warn); }
+  .feedback .correct { font-size: 20px; font-weight: 650; }
+  .feedback .yours { font-size: 14px; color: var(--muted); margin-top: 2px; }
+  .feedback .note { font-size: 14px; margin-top: 6px; }
+
+  .actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .actions .spacer { flex: 1; }
+
+  table.conj { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 16px; }
+  table.conj td { padding: 5px 8px; border-top: 1px solid var(--line); }
+  table.conj tr.cur td { font-weight: 700; background: var(--key); }
+  table.conj td.pl { color: var(--muted); font-size: 13px; width: 1%; white-space: nowrap; }
+
+  .modes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin: 0 0 12px; }
+  .mode { min-width: 0; }
+  @media (max-width: 420px) { .ms-btn .dots i { width: 5px; } .ms-btn { gap: 6px; padding-left: 8px; font-size: 14px; } }
+  .mode { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--muted);
+          text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+  .mode select {
+    font: inherit; font-size: 15.5px; text-transform: none; letter-spacing: 0; font-weight: 600;
+    color: var(--ink); background: var(--card); border: 2px solid var(--line); border-radius: 10px;
+    padding: 8px 30px 8px 10px; width: 100%; cursor: pointer;
+    -webkit-appearance: none; appearance: none;
+    background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+    background-position: calc(100% - 16px) 50%, calc(100% - 11px) 50%;
+    background-size: 5px 5px; background-repeat: no-repeat;
+  }
+  .mode.wide { grid-column: 1 / -1; }
+  .mode select.fixed { border-color: var(--ink); }
+  details.vgroup { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; }
+  details.vgroup summary { cursor: pointer; font-weight: 600; font-size: 14.5px; display: flex; align-items: center; gap: 8px; }
+  details.vgroup summary .cnt { color: var(--muted); font-weight: 500; font-size: 13px; }
+  details.vgroup summary .sp { flex: 1; }
+  details.vgroup summary button { font-size: 12.5px; padding: 3px 8px; }
+  details.vgroup .toggles { margin-top: 8px; }
+  .tog .tier { font-size: 10px; font-weight: 700; opacity: .7; margin-left: 2px; }
+  @media (max-width: 420px) { .mode select { font-size: 14px; padding: 8px 24px 8px 8px; background-position: calc(100% - 13px) 50%, calc(100% - 8px) 50%; } }
+  .mode select.fx-pres { border-color: var(--t-pres-fill); color: var(--t-pres); }
+  .mode select.fx-pc   { border-color: var(--t-pc-fill);   color: var(--t-pc); }
+  .mode select.fx-imp  { border-color: var(--t-imp-fill);  color: var(--t-imp); }
+  .mode select.fx-subj { border-color: var(--t-subj-fill); color: var(--t-subj); }
+  .note-sm { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+
+  section.panel { margin-top: 16px; }
+  .panel h2 { font-size: 15px; margin: 18px 0 8px; }
+  .panel h2:first-child { margin-top: 0; }
+  .toggles { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tog {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--card); font-size: 14.5px; cursor: pointer; user-select: none;
+  }
+  .tog input { display: none; }
+  .tog.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .tog.on.t-pres { background: var(--t-pres-fill); border-color: var(--t-pres-fill); color: #fff; }
+  .tog.on.t-pc { background: var(--t-pc-fill); border-color: var(--t-pc-fill); color: #fff; }
+  .tog.on.t-imp { background: var(--t-imp-fill); border-color: var(--t-imp-fill); color: #fff; }
+  .tog.on.t-subj { background: var(--t-subj-fill); border-color: var(--t-subj-fill); color: #fff; }
+  .grouplabel { font-size: 13px; color: var(--muted); margin: 10px 0 6px; }
+  .quick { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+  .quick button { font-size: 13.5px; padding: 6px 10px; }
+  .msg { color: var(--bad); font-size: 14px; margin-top: 8px; }
+
+  .tstats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .tstat { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; }
+  .tstat .n { font-size: 13px; color: var(--muted); }
+  .tstat .v { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .tstat .bar { height: 5px; background: var(--key); border-radius: 3px; margin-top: 6px; overflow: hidden; }
+  .tstat .bar i { display: block; height: 100%; }
+  .weak { font-size: 14px; color: var(--muted); margin-top: 10px; }
+  .weak b { color: var(--ink); font-weight: 600; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Conjugaison <span>· odmiana czasowników</span></h1>
+    <div class="layoutsw" id="layoutSw" title="Układ: jedna kolumna, kompakt (mało miejsca, np. przy klawiaturze telefonu) albo dwie kolumny (komputer)">
+      <button data-l="1" aria-label="jedna kolumna"><svg width="18" height="14" viewBox="0 0 18 14"><rect x="5" y="1" width="8" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>1 kol.</span></button>
+      <button data-l="3" aria-label="jedna kolumna — kompakt"><svg width="18" height="14" viewBox="0 0 18 14"><rect x="5" y="1" width="8" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 4.5h4M7 7h4M7 9.5h4" stroke="currentColor" stroke-width="1.4"/></svg><span>Kompakt</span></button>
+      <button data-l="2" aria-label="dwie kolumny"><svg width="18" height="14" viewBox="0 0 18 14"><rect x="1" y="1" width="7" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="10" y="1" width="7" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>2 kol.</span></button>
+    </div>
+  </header>
+  <nav class="tabs" id="tabs">
+    <button data-tab="practice" class="on"><i>✏️ </i>Ćwiczenie</button>
+    <button data-tab="learn"><i>📖 </i>Nauka</button>
+    <button data-tab="verbs"><i>📚 </i>Czasowniki</button>
+    <button data-tab="stats"><i>📊 </i>Statystyki</button>
+  </nav>
+
+  <!-- ============ ĆWICZENIE ============ -->
+  <section id="tab-practice">
+   <div class="pgrid">
+   <div class="pleft">
+    <div id="slotTop">
+    <div class="statbar" id="statbar"></div>
+
+    <div class="modes" id="modes">
+      <label class="mode wide"><span>Czasowniki</span>
+        <select id="verbSel"></select>
+      </label>
+      <div class="mode"><span>Osoby</span>
+        <div class="ms" id="personMs">
+          <button type="button" class="ms-btn" id="personBtn" aria-haspopup="true" aria-expanded="false"></button>
+          <div class="ms-pop left hidden" id="personPop"></div>
+        </div>
+      </div>
+      <div class="mode"><span>Czasy</span>
+        <div class="ms" id="tenseMs">
+          <button type="button" class="ms-btn" id="tenseBtn" aria-haspopup="true" aria-expanded="false"></button>
+          <div class="ms-pop hidden" id="tensePop"></div>
+        </div>
+      </div>
+    </div>
+
+    </div>
+    <main class="card" id="quiz">
+      <div class="meta">
+        <span class="chip grp" id="groupChip"></span>
+      </div>
+      <div class="verbline"><span class="gico" id="gIco"></span><span class="verb" id="verb"></span><span class="trans-in" id="transIn"></span></div>
+      <div class="trans" id="trans"></div>
+      <div class="tiles" id="tiles">
+        <div class="tile person" id="personTile"></div>
+        <div class="tile tense" id="tenseTile"></div>
+      </div>
+
+      <div class="inrow">
+        <label class="pron" id="pron" for="answer"></label>
+        <input id="answer" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Twoja odpowiedź">
+        <button id="checkBtn" class="primary">Sprawdź</button>
+      </div>
+
+      <div class="keys" id="keys"></div>
+      <p class="hint desk">Skróty: cyfry 1–0 wstawiają znaki z przycisków · Enter = sprawdź / dalej · Enter na pustym polu lub Esc = nie wiem</p>
+
+      <div id="slotFb"><div class="feedback" id="feedback"></div></div>
+
+      <div class="actions">
+        <button id="dunnoBtn">Nie wiem</button>
+        <button id="tableBtn" class="hidden">Pokaż całą odmianę</button>
+        <span class="spacer"></span>
+        <button id="nextBtn" class="primary hidden">Dalej →</button>
+      </div>
+      <div id="slotTable"><div id="tableBox"></div></div>
+    </main>
+    <div id="slotBottom"></div>
+   </div>
+   <div class="pright">
+    <div class="card side" id="answerCard">
+      <h3>Odpowiedź</h3>
+      <p class="muted" id="answerHint">Tu pojawi się ocena, poprawna forma i cała odmiana w danym czasie.</p>
+      <div id="slotFb2"></div>
+      <div id="slotTable2"></div>
+    </div>
+    <div class="card side">
+      <h3>Ustawienia ćwiczenia</h3>
+      <div id="slotTop2"></div>
+    </div>
+   </div>
+   </div>
+  </section>
+
+  <!-- ============ NAUKA ============ -->
+  <section id="tab-learn" class="hidden">
+    <div class="learn" id="learnBox"></div>
+  </section>
+
+  <!-- ============ CZASOWNIKI ============ -->
+  <section id="tab-verbs" class="hidden">
+    <div class="card">
+      <div class="row-between">
+        <h2>Moje zestawy</h2>
+        <button id="newSetBtn" class="primary">＋ Nowy zestaw</button>
+      </div>
+      <div id="setList"></div>
+    </div>
+
+    <div class="card editor" id="editor">
+      <div class="row-between">
+        <h2 id="edTitle">Nowy zestaw</h2>
+        <span class="selcount" id="selCount"></span>
+      </div>
+      <input id="setName" class="text" type="text" maxlength="60" placeholder="Nazwa zestawu, np. Czasowniki ruchu" autocomplete="off">
+      <input id="search" class="text" type="search" placeholder="🔍 Szukaj — po francusku lub po polsku" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <div class="filters" id="filters"></div>
+      <div class="bulk">
+        <button id="selVisible">Zaznacz widoczne</button>
+        <button id="unselVisible">Odznacz widoczne</button>
+
+      </div>
+      <div class="vlist" id="vlist"></div>
+      <div class="edbar">
+        <button id="saveSet" class="primary">Zapisz zestaw</button>
+        <button id="practiceDraft">Ćwicz zaznaczone</button>
+        <span class="spacer"></span>
+        <button id="deleteSet" class="danger hidden">Usuń zestaw</button>
+      </div>
+      <div class="msg hidden" id="edMsg"></div>
+    </div>
+  </section>
+
+  <!-- ============ STATYSTYKI ============ -->
+  <section id="tab-stats" class="hidden">
+    <div class="card">
+      <h2>Skuteczność w poszczególnych czasach (łącznie)</h2>
+      <div class="tstats" id="tstats"></div>
+      <div class="weak" id="weak"></div>
+      <div class="actions">
+        <button id="resetBtn">Wyzeruj statystyki</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="appfoot" id="appfoot">
+    <div>Wersja <b id="appVer"></b>, <span id="appDate"></span></div>
+    <div class="links">
+      <a href="https://github.com/sanglier26/conjug" target="_blank" rel="noopener">Projekt na GitHubie</a>
+      <span aria-hidden="true">·</span>
+      <a href="https://github.com/sanglier26/conjug/releases" target="_blank" rel="noopener">Nowe wydania i aplikacja na Androida (APK)</a>
+    </div>
+  </footer>
+</div>
+<div class="toast hidden" id="toast"></div>
+
+<script>
+"use strict";
+
+/* =====================================================================
+   DANE — czasowniki opisane wzorcami odmiany; formy liczy silnik niżej.
+   Format linii: bezokolicznik | tłumaczenie | dodatkowe pola
+   Flagi: E = passé composé z être;  E+ = être (z dopełnieniem: avoir);
+          A+ = avoir (bez dopełnienia też être)
+   ===================================================================== */
+
+// Grupa 1 — w pełni regularne -er
+const RAW_G1 = `
+aimer|kochać, lubić
+parler|mówić, rozmawiać
+donner|dawać
+trouver|znajdować
+passer|spędzać; przechodzić|A+
+penser|myśleć
+demander|pytać, prosić
+arriver|przybywać, przychodzić|E
+rester|zostawać|E
+regarder|patrzeć, oglądać
+laisser|zostawiać; pozwalać
+sembler|wydawać się
+chercher|szukać
+porter|nosić
+entrer|wchodzić|E
+jouer|grać, bawić się
+montrer|pokazywać
+tomber|upadać, spadać|E
+continuer|kontynuować
+travailler|pracować
+écouter|słuchać
+quitter|opuszczać, rzucać
+raconter|opowiadać
+présenter|przedstawiać
+garder|zachowywać; pilnować
+tourner|obracać; skręcać
+rentrer|wracać (do domu)|E+
+arrêter|zatrzymywać; przestawać
+oublier|zapominać
+expliquer|wyjaśniać
+apporter|przynosić
+créer|tworzyć
+accepter|akceptować, przyjmować
+rencontrer|spotykać, poznawać
+compter|liczyć
+décider|decydować
+aider|pomagać
+manquer|brakować; tęsknić
+toucher|dotykać
+marcher|chodzić; działać
+monter|wchodzić (na górę), wsiadać|E+
+refuser|odmawiać
+imaginer|wyobrażać sobie
+ajouter|dodawać
+utiliser|używać
+gagner|wygrywać; zarabiać
+habiter|mieszkać
+étudier|studiować, uczyć się
+préparer|przygotowywać
+inviter|zapraszać
+fermer|zamykać
+terminer|kończyć
+chanter|śpiewać
+danser|tańczyć
+pleurer|płakać
+remercier|dziękować
+retrouver|odnajdywać
+rêver|marzyć, śnić
+tuer|zabijać
+cacher|ukrywać
+laver|myć, prać
+crier|krzyczeć
+visiter|zwiedzać
+coûter|kosztować
+retourner|wracać|E+
+téléphoner|dzwonić
+détester|nie znosić
+dîner|jeść kolację
+`;
+
+// Wyjątki: być/mieć + grupa 1 ze zmianami pisowni
+// model: cer (ç przed a/o), ger (ge przed a/o), e_è (j'achète), é_è (je préfère),
+//        dbl (j'appelle, je jette), yer (je paie, j'envoie)
+const RAW_EXC = `
+commencer|zaczynać|cer
+lancer|rzucać|cer
+avancer|posuwać się naprzód|cer
+placer|umieszczać|cer
+annoncer|ogłaszać|cer
+prononcer|wymawiać|cer
+remplacer|zastępować|cer
+effacer|wymazywać|cer
+manger|jeść|ger
+changer|zmieniać|ger
+nager|pływać|ger
+voyager|podróżować|ger
+partager|dzielić (się)|ger
+bouger|ruszać się|ger
+ranger|sprzątać, układać|ger
+corriger|poprawiać|ger
+obliger|zmuszać|ger
+mélanger|mieszać|ger
+juger|oceniać, sądzić|ger
+encourager|zachęcać|ger
+protéger|chronić|é_è
+acheter|kupować|e_è
+lever|podnosić|e_è
+mener|prowadzić|e_è
+amener|przyprowadzać|e_è
+emmener|zabierać (kogoś)|e_è
+promener|wyprowadzać na spacer|e_è
+enlever|zdejmować, usuwać|e_è
+élever|wychowywać; hodować|e_è
+préférer|woleć|é_è
+espérer|mieć nadzieję|é_è
+répéter|powtarzać|é_è
+considérer|uważać, rozważać|é_è
+célébrer|świętować|é_è
+compléter|uzupełniać|é_è
+posséder|posiadać|é_è
+suggérer|sugerować|é_è
+inquiéter|niepokoić|é_è
+régler|regulować; załatwiać|é_è
+sécher|suszyć|é_è
+appeler|wołać; dzwonić|dbl
+rappeler|przypominać; oddzwaniać|dbl
+jeter|rzucać, wyrzucać|dbl
+rejeter|odrzucać|dbl
+payer|płacić|yer
+essayer|próbować; przymierzać|yer
+employer|używać; zatrudniać|yer
+nettoyer|czyścić, sprzątać|yer
+envoyer|wysyłać|yer
+appuyer|naciskać; opierać|yer
+ennuyer|nudzić|yer
+`;
+
+// Grupa 2 — -ir, nous -issons
+const RAW_G2 = `
+finir|kończyć
+choisir|wybierać
+réussir|udać się; zdać (egzamin)
+grandir|rosnąć, dorastać
+agir|działać
+réfléchir|zastanawiać się
+remplir|napełniać, wypełniać
+établir|ustalać, zakładać
+saisir|chwytać
+fournir|dostarczać
+bâtir|budować
+punir|karać
+obéir|być posłusznym
+réagir|reagować
+nourrir|karmić
+guérir|leczyć; wyzdrowieć
+rougir|czerwienić się
+vieillir|starzeć się
+maigrir|chudnąć
+grossir|tyć
+ralentir|zwalniać
+réunir|zbierać, łączyć
+`;
+
+// Grupa 3 — wzorce: bezokolicznik | tłumaczenie | participe passé | présent (6 form) | flagi | subjonctif (gdy nieregularny)
+const RAW_G3 = `
+faire|robić|fait|fais fais fait faisons faites font||fasse fasses fasse fassions fassiez fassent
+aller|iść, jechać|allé|vais vas va allons allez vont|E|aille ailles aille allions alliez aillent
+pouvoir|móc|pu|peux peux peut pouvons pouvez peuvent||puisse puisses puisse puissions puissiez puissent
+devoir|musieć; być winnym|dû|dois dois doit devons devez doivent
+savoir|wiedzieć, umieć|su|sais sais sait savons savez savent||sache saches sache sachions sachiez sachent
+vouloir|chcieć|voulu|veux veux veut voulons voulez veulent||veuille veuilles veuille voulions vouliez veuillent
+valoir|być wartym|valu|vaux vaux vaut valons valez valent||vaille vailles vaille valions valiez vaillent
+dire|mówić, powiedzieć|dit|dis dis dit disons dites disent
+interdire|zabraniać|interdit|interdis interdis interdit interdisons interdisez interdisent
+voir|widzieć|vu|vois vois voit voyons voyez voient
+venir|przychodzić|venu|viens viens vient venons venez viennent|E
+tenir|trzymać|tenu|tiens tiens tient tenons tenez tiennent
+prendre|brać|pris|prends prends prend prenons prenez prennent
+mettre|kłaść, wkładać|mis|mets mets met mettons mettez mettent
+croire|wierzyć, sądzić|cru|crois crois croit croyons croyez croient
+partir|wyjeżdżać, wychodzić|parti|pars pars part partons partez partent|E
+dormir|spać|dormi|dors dors dort dormons dormez dorment
+servir|służyć; podawać|servi|sers sers sert servons servez servent
+connaître|znać|connu|connais connais connaît connaissons connaissez connaissent
+paraître|wydawać się; ukazywać się|paru|parais parais paraît paraissons paraissez paraissent
+naître|rodzić się|né|nais nais naît naissons naissez naissent|E
+lire|czytać|lu|lis lis lit lisons lisez lisent
+écrire|pisać|écrit|écris écris écrit écrivons écrivez écrivent
+boire|pić|bu|bois bois boit buvons buvez boivent
+vivre|żyć; mieszkać|vécu|vis vis vit vivons vivez vivent
+suivre|iść za; śledzić|suivi|suis suis suit suivons suivez suivent
+ouvrir|otwierać|ouvert|ouvre ouvres ouvre ouvrons ouvrez ouvrent
+courir|biegać|couru|cours cours court courons courez courent
+mourir|umierać|mort|meurs meurs meurt mourons mourez meurent|E
+recevoir|otrzymywać|reçu|reçois reçois reçoit recevons recevez reçoivent
+rendre|oddawać|rendu|rends rends rend rendons rendez rendent
+rompre|zrywać, łamać|rompu|romps romps rompt rompons rompez rompent
+conduire|prowadzić (samochód)|conduit|conduis conduis conduit conduisons conduisez conduisent
+craindre|obawiać się|craint|crains crains craint craignons craignez craignent
+battre|bić; pokonać|battu|bats bats bat battons battez battent
+rire|śmiać się|ri|ris ris rit rions riez rient
+conclure|zawierać; wnioskować|conclu|conclus conclus conclut concluons concluez concluent
+résoudre|rozwiązywać|résolu|résous résous résout résolvons résolvez résolvent
+cueillir|zbierać (kwiaty, owoce)|cueilli|cueille cueilles cueille cueillons cueillez cueillent
+fuir|uciekać|fui|fuis fuis fuit fuyons fuyez fuient
+plaire|podobać się|plu|plais plais plaît plaisons plaisez plaisent
+suffire|wystarczać|suffi|suffis suffis suffit suffisons suffisez suffisent
+convaincre|przekonywać|convaincu|convaincs convaincs convainc convainquons convainquez convainquent
+`;
+
+// Grupa 3 — czasowniki odmieniane jak wzorzec (=wzorzec)
+const RAW_G3D = `
+revoir|zobaczyć ponownie|=voir
+prévoir|przewidywać|=voir
+devenir|stawać się|=venir|E
+revenir|wracać|=venir|E
+intervenir|interweniować|=venir|E
+prévenir|uprzedzać, ostrzegać|=venir
+convenir|odpowiadać, pasować|=venir
+obtenir|uzyskiwać|=tenir
+appartenir|należeć|=tenir
+maintenir|utrzymywać|=tenir
+retenir|zatrzymywać; zapamiętywać|=tenir
+contenir|zawierać|=tenir
+soutenir|wspierać|=tenir
+apprendre|uczyć się|=prendre
+comprendre|rozumieć|=prendre
+surprendre|zaskakiwać|=prendre
+reprendre|podejmować na nowo|=prendre
+entreprendre|przedsiębrać|=prendre
+permettre|pozwalać|=mettre
+promettre|obiecywać|=mettre
+admettre|przyznawać; przyjmować|=mettre
+remettre|odkładać; oddawać|=mettre
+commettre|popełniać|=mettre
+sortir|wychodzić|=partir|E+
+sentir|czuć|=partir
+mentir|kłamać|=partir
+reconnaître|rozpoznawać|=connaître
+apparaître|pojawiać się|=paraître|E
+disparaître|znikać|=paraître
+décrire|opisywać|=écrire
+inscrire|zapisywać|=écrire
+relire|czytać ponownie|=lire
+survivre|przeżyć|=vivre
+poursuivre|ścigać; kontynuować|=suivre
+couvrir|przykrywać|=ouvrir
+découvrir|odkrywać|=ouvrir
+offrir|dawać w prezencie, oferować|=ouvrir
+souffrir|cierpieć|=ouvrir
+parcourir|przemierzać|=courir
+apercevoir|dostrzegać|=recevoir
+décevoir|rozczarowywać|=recevoir
+attendre|czekać|=rendre
+entendre|słyszeć|=rendre
+vendre|sprzedawać|=rendre
+répondre|odpowiadać|=rendre
+perdre|tracić, gubić|=rendre
+descendre|schodzić; wysiadać|=rendre|E+
+défendre|bronić|=rendre
+dépendre|zależeć|=rendre
+prétendre|twierdzić|=rendre
+correspondre|odpowiadać (czemuś)|=rendre
+interrompre|przerywać|=rompre
+produire|produkować|=conduire
+construire|budować|=conduire
+détruire|niszczyć|=conduire
+traduire|tłumaczyć|=conduire
+réduire|zmniejszać|=conduire
+introduire|wprowadzać|=conduire
+plaindre|żałować (kogoś)|=craindre
+peindre|malować|=craindre
+éteindre|gasić|=craindre
+atteindre|osiągać|=craindre
+joindre|łączyć, dołączać|=craindre
+rejoindre|dołączać do|=craindre
+combattre|walczyć|=battre
+sourire|uśmiechać się|=rire
+accueillir|przyjmować, witać|=cueillir
+`;
+
+// Ranking częstości (na podstawie list frekwencyjnych języka francuskiego)
+const TOP20 = "être avoir faire aller pouvoir devoir savoir vouloir aimer dire voir venir prendre mettre donner parler trouver passer croire penser".split(" ");
+const TOP50 = TOP20.concat("partir demander tenir comprendre connaître attendre sortir arriver rester regarder entendre laisser sembler vivre appeler chercher rendre porter entrer écrire lire répondre finir perdre suivre devenir revenir commencer ouvrir jouer".split(" "));
+
+const TENSES = [
+  { id: "pres", fr: "présent",            short: "prés.",  big: "présent",       pl: "czas teraźniejszy",         sub: "teraźniejszy · teraz, zawsze" },
+  { id: "pc",   fr: "passé composé",      short: "p. c.",  big: "passé composé", pl: "czas przeszły złożony",     sub: "przeszły · zakończona czynność" },
+  { id: "imp",  fr: "imparfait",          short: "imp.",   big: "imparfait",     pl: "czas przeszły niedokonany", sub: "przeszły · tło, trwanie, zwyczaj" },
+  { id: "fut",  fr: "futur simple",       short: "fut.",   big: "futur simple",  pl: "czas przyszły prosty",      sub: "przyszły · co się stanie" },
+  { id: "cond", fr: "conditionnel présent", short: "cond.", big: "conditionnel", pl: "tryb warunkowy",            sub: "tryb warunkowy · -rais, gdyby…" },
+  { id: "subj", fr: "subjonctif présent", short: "subj.",  big: "subjonctif",    pl: "tryb łączący",              sub: "tryb łączący · que …" }
+];
+
+// futur simple / conditionnel — tematy nieregularne (reszta: bezokolicznik, -re → -r)
+const FUT_STEM = {
+  "être": "ser", avoir: "aur", faire: "fer", aller: "ir", pouvoir: "pourr", devoir: "devr", savoir: "saur",
+  vouloir: "voudr", valoir: "vaudr", voir: "verr", venir: "viendr", tenir: "tiendr", courir: "courr",
+  mourir: "mourr", recevoir: "recevr", cueillir: "cueiller", envoyer: "enverr", "prévoir": "prévoir"
+};
+
+const PRON_PL = ["ja", "ty", "on", "my", "wy", "oni"];
+const PRON_PL_F = { 2: "ona", 5: "one" };
+
+/* ---------- ikonki ---------- */
+function tenseIcon(id) {
+  const base = '<line x1="3" y1="25" x2="46" y2="25"/><path d="M41 20.5 L46.5 25 L41 29.5"/>' +
+               '<line x1="34" y1="18" x2="34" y2="32" stroke-width="1.6" opacity=".75"/>';
+  const parts = {
+    pres: base + '<circle cx="34" cy="25" r="5.5" fill="#fff" stroke="none"/><circle cx="34" cy="25" r="10" stroke-width="1.6" opacity=".6"/>',
+    pc:   base + '<circle cx="13" cy="25" r="5" fill="#fff" stroke="none"/><path d="M7 11.5 l4.5 4.5 l9 -9" stroke-width="3"/>',
+    imp:  base + '<rect x="5" y="21.5" width="24" height="7" rx="3.5" fill="#fff" stroke="none"/><path d="M5 12 q3 -5 6 0 t6 0 t6 0 t6 0" stroke-width="2.6"/>',
+    fut:  '<line x1="3" y1="25" x2="46" y2="25"/><path d="M41 20.5 L46.5 25 L41 29.5"/>' +
+          '<line x1="12" y1="18" x2="12" y2="32" stroke-width="1.6" opacity=".75"/><circle cx="34" cy="25" r="5.5" fill="#fff" stroke="none"/>' +
+          '<path d="M14 11 H29 M25 7 L29.5 11 L25 15" stroke-width="2.4"/>',
+    cond: '<path d="M3 21 H16 C24 21 26 9 35 9 H44"/><path d="M16 21 C24 21 26 33 35 33 H44" stroke-dasharray="3.5 3.5"/>' +
+          '<path d="M40 4.5 L44.5 9 L40 13.5"/><path d="M40 28.5 L44.5 33 L40 37.5"/><circle cx="16" cy="21" r="3.5" fill="#fff" stroke="none"/>',
+    subj: '<rect x="2" y="4" width="46" height="26" rx="11" stroke-width="2.2"/><path d="M12 30 l-3 7 l9 -7" stroke-width="2.2" fill="none"/>' +
+          '<text x="25" y="22.5" text-anchor="middle" font-size="14.5" font-weight="800" font-style="italic" fill="#fff" stroke="none" font-family="system-ui,sans-serif">que…</text>'
+  };
+  return '<svg width="50" height="40" viewBox="0 0 50 40" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + parts[id] + "</svg>";
+}
+function figure(cx, female, outline, opacity) {
+  const st = outline ? 'fill="none" stroke="currentColor" stroke-width="2"' : 'fill="currentColor"';
+  const body = female
+    ? "M" + cx + " 18 L" + (cx + 9) + " 36 H" + (cx - 9) + " Z"
+    : "M" + (cx - 7.5) + " 36 V25 a7.5 7.5 0 0 1 15 0 V36 Z";
+  return '<g opacity="' + opacity + '" stroke-linejoin="round"><circle cx="' + cx + '" cy="10" r="5" ' + st + '/><path d="' + body + '" ' + st + "/></g>";
+}
+/* 1. osoba = mówiący (dymek), 2. osoba = adresat (strzałka), 3. osoba = ktoś inny (kontur) */
+function personIcon(p, fem) {
+  const plural = p >= 3, person = p % 3, outline = person === 2, female = fem && person === 2;
+  let g = "";
+  if (plural) g += figure(12, female, outline, .5) + figure(40, female, outline, .5);
+  g += figure(26, female, outline, 1);
+  if (person === 0) g += '<path d="M47 2 h13 a3 3 0 0 1 3 3 v6 a3 3 0 0 1 -3 3 h-8 l-4 4 v-4 h-1 a3 3 0 0 1 -3 -3 v-6 a3 3 0 0 1 3 -3 z" fill="currentColor"/>' +
+                       '<circle cx="50" cy="8" r="1.1" fill="var(--key)"/><circle cx="54" cy="8" r="1.1" fill="var(--key)"/><circle cx="58" cy="8" r="1.1" fill="var(--key)"/>';
+  if (person === 1) g += '<path d="M63 24 H51 M56 19 L50.5 24 L56 29" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>';
+  return '<svg width="64" height="40" viewBox="0 0 64 40" aria-hidden="true">' + g + "</svg>";
+}
+const TENSE_BY_ID = Object.fromEntries(TENSES.map(t => [t.id, t]));
+const PERSON_PL = ["1. os. l. poj.", "2. os. l. poj.", "3. os. l. poj.", "1. os. l. mn.", "2. os. l. mn.", "3. os. l. mn."];
+const AUX = {
+  avoir: ["ai", "as", "a", "avons", "avez", "ont"],
+  "être": ["suis", "es", "est", "sommes", "êtes", "sont"]
+};
+const IMP_END = ["ais", "ais", "ait", "ions", "iez", "aient"];
+const FUT_END = ["ai", "as", "a", "ons", "ez", "ont"];
+const STRONG = [0, 1, 2, 5]; // je, tu, il, ils — formy z niemym -e / akcentowanym tematem
+
+const CATS = {
+  g1:  { name: "Grupa 1",  long: "Grupa 1 · regularne" },
+  g2:  { name: "Grupa 2",  long: "Grupa 2 · -issons" },
+  g3:  { name: "Grupa 3",  long: "Grupa 3 · nieregularne" },
+  exc: { name: "Wyjątki",  long: "Wyjątki" }
+};
+
+/* ---------- silnik odmiany ---------- */
+const lines = raw => raw.trim().split("\n").map(l => l.split("|").map(s => s.trim()));
+function auxFlags(flags) {
+  const f = (flags || "").split(/\s+/);
+  if (f.includes("E+")) return { aux: "être", aux2: "avoir" };
+  if (f.includes("A+")) return { aux: "avoir", aux2: "être" };
+  if (f.includes("E")) return { aux: "être" };
+  return { aux: "avoir" };
+}
+// présent nous → temat imparfait; subjonctif z tematu "ils" + nous/vous z imparfait
+function finishTables(v, pres, subjExplicit, impExplicit) {
+  v.t = { pres };
+  v.t.imp = impExplicit || IMP_END.map(e => pres[3].slice(0, -3) + e);
+  if (subjExplicit) v.t.subj = subjExplicit;
+  else {
+    const st = pres[5].slice(0, -3);
+    v.t.subj = [st + "e", st + "es", st + "e", v.t.imp[3], v.t.imp[4], st + "ent"];
+  }
+  // ortografia po reformie 1990: connait, parait, nait, plait
+  if (/ît$/.test(pres[2])) addAlt(v, "pres", 2, pres[2].replace("î", "i"), "reform");
+  return v;
+}
+function addAlt(v, tense, p, form, kind) {
+  v.alt = v.alt || {};
+  v.alt[tense] = v.alt[tense] || {};
+  (v.alt[tense][p] = v.alt[tense][p] || []).push(form);
+  (v.altKinds = v.altKinds || {})[tense] = kind;
+}
+const g3DefaultFut = inf => inf.endsWith("re") ? inf.slice(0, -1) : inf;
+function finishFuture(v, stem, altStem, altKind) {
+  v.futStem = stem;
+  v.t.fut = FUT_END.map(e => stem + e);
+  v.t.cond = IMP_END.map(e => stem + e);
+  const alts = [];
+  if (altStem && altStem !== stem) alts.push([altStem, altKind]);
+  if (/îtr$/.test(stem)) alts.push([stem.replace("î", "i"), "reform"]);   // connaîtrai → connaitrai
+  for (const [a, k] of alts) for (let p = 0; p < 6; p++) {
+    addAlt(v, "fut", p, a + FUT_END[p], k);
+    addAlt(v, "cond", p, a + IMP_END[p], k);
+  }
+}
+
+function conjG1(v, model) {
+  const st = v.inf.slice(0, -2);
+  // temat "słaby" z poprawką pisowni przed a/o (commençons, mangeons)
+  const soft = end => {
+    if (/^[ao]/.test(end)) {
+      if (st.endsWith("c")) return st.slice(0, -1) + "ç";
+      if (st.endsWith("g")) return st + "e";
+    }
+    return st;
+  };
+  let S = st; // temat "mocny" (je, tu, il, ils)
+  if (model === "e_è") { const i = st.lastIndexOf("e"); S = st.slice(0, i) + "è" + st.slice(i + 1); }
+  if (model === "é_è") { const i = st.lastIndexOf("é"); S = st.slice(0, i) + "è" + st.slice(i + 1); }
+  if (model === "dbl") S = st + st.slice(-1);
+  if (model === "yer") S = st.slice(0, -1) + "i";
+  const pres = [S + "e", S + "es", S + "e", soft("ons") + "ons", st + "ez", S + "ent"];
+  const imp = IMP_END.map(e => soft(e) + e);
+  const subj = [S + "e", S + "es", S + "e", imp[3], imp[4], S + "ent"];
+  v.pp = st + "é";
+  finishTables(v, pres, subj, imp);
+  // futur: achèterai, appellerai, paierai (= payerai), préférerai (= préfèrerai po reformie), enverrai
+  if (FUT_STEM[v.inf]) finishFuture(v, FUT_STEM[v.inf]);
+  else if (["e_è", "dbl", "yer"].includes(model))
+    finishFuture(v, S + "er", model === "yer" && st.endsWith("ay") ? v.inf : null, "ay");
+  else if (model === "é_è") finishFuture(v, v.inf, S + "er", "reform");
+  else finishFuture(v, v.inf);
+  // payer / essayer: je paie = je paye
+  if (model === "yer" && st.endsWith("ay"))
+    for (const t of ["pres", "subj"]) for (const p of STRONG) addAlt(v, t, p, st + ["e", "es", "e", , , "ent"][p], "ay");
+  return v;
+}
+function conjG2(v) {
+  const st = v.inf.slice(0, -2);
+  v.pp = st + "i";
+  finishTables(v,
+    [st + "is", st + "is", st + "it", st + "issons", st + "issez", st + "issent"],
+    ["e", "es", "e", "ions", "iez", "ent"].map(e => st + "iss" + e));
+  finishFuture(v, v.inf);
+  return v;
+}
+
+const VERBS = [];
+const G3_MODELS = {};
+function add(v) { if (VERBS.some(x => x.inf === v.inf)) throw new Error("duplikat: " + v.inf); VERBS.push(v); return v; }
+
+for (const [inf, pl, flags] of lines(RAW_G1))
+  add(conjG1({ inf, pl, cat: "g1", g: 1, ...auxFlags(flags) }, null));
+for (const [inf, pl, model] of lines(RAW_EXC))
+  add(conjG1({ inf, pl, cat: "exc", g: 1, model, aux: "avoir" }, model));
+for (const [inf, pl] of lines(RAW_G2))
+  add(conjG2({ inf, pl, cat: "g2", g: 2, aux: "avoir" }));
+for (const [inf, pl, pp, pres, flags, subj] of lines(RAW_G3)) {
+  G3_MODELS[inf] = { pp, pres: pres.split(" "), subj: subj ? subj.split(" ") : null };
+  const v = add(finishTables({ inf, pl, cat: "g3", g: 3, pp, ...auxFlags(flags) }, pres.split(" "), subj ? subj.split(" ") : null));
+  finishFuture(v, FUT_STEM[inf] || g3DefaultFut(inf));
+}
+// pochodne: wspólna końcówka z wzorcem, podmiana przedrostka (devenir ← venir, construire ← conduire)
+for (const [inf, pl, mref, flags] of lines(RAW_G3D)) {
+  const mInf = mref.slice(1), M = G3_MODELS[mInf];
+  if (!M) throw new Error("brak wzorca " + mInf);
+  let L = 0;
+  while (L < inf.length && L < mInf.length && inf[inf.length - 1 - L] === mInf[mInf.length - 1 - L]) L++;
+  const mp = mInf.slice(0, mInf.length - L), np = inf.slice(0, inf.length - L);
+  const tr = f => { if (!f.startsWith(mp)) throw new Error(inf + ": " + f); return np + f.slice(mp.length); };
+  const v = add(finishTables({ inf, pl, cat: "g3", g: 3, model: mInf, pp: tr(M.pp), ...auxFlags(flags) },
+    M.pres.map(tr), M.subj ? M.subj.map(tr) : null));
+  finishFuture(v, FUT_STEM[inf] || tr(FUT_STEM[mInf] || g3DefaultFut(mInf)));
+}
+// être i avoir — poza grupami
+finishFuture(add(finishTables({ inf: "être", pl: "być", cat: "exc", g: 0, model: "aux", pp: "été", aux: "avoir" },
+  "suis es est sommes êtes sont".split(" "), "sois sois soit soyons soyez soient".split(" "),
+  IMP_END.map(e => "ét" + e))), "ser");
+finishFuture(add(finishTables({ inf: "avoir", pl: "mieć", cat: "exc", g: 0, model: "aux", pp: "eu", aux: "avoir" },
+  "ai as a avons avez ont".split(" "), "aie aies ait ayons ayez aient".split(" "))), "aur");
+
+const VERB_BY_INF = Object.fromEntries(VERBS.map(v => [v.inf, v]));
+TOP50.forEach((inf, i) => { const v = VERB_BY_INF[inf]; if (!v) throw new Error("top: " + inf); v.tier = i < 20 ? 1 : 2; });
+VERBS.sort((a, b) => a.inf.localeCompare(b.inf, "fr"));
+
+// krótki opis kategorii (widoczny przed odpowiedzią — nie zdradza formy)
+function catLabel(v) {
+  if (v.model === "aux") return "czasownik posiłkowy · poza grupami";
+  if (v.cat === "exc") return "grupa 1 · wyjątek pisowni";
+  if (v.cat === "g1") return "grupa 1 · regularny";
+  if (v.cat === "g2") return "grupa 2 · -ir, -issons";
+  if (v.inf === "aller") return "grupa 3 · końcówka -er, ale nieregularny";
+  return "grupa 3 · nieregularny" + (v.model ? " · jak " + v.model : "");
+}
+// reguła pokazywana po odpowiedzi
+function ruleNote(v) {
+  const P = v.t.pres, I = v.t.imp;
+  const je = f => (startsVowel(f) ? "j'" : "je ") + f;
+  if (v.model === "aux") return "Czasownik posiłkowy — odmiana całkowicie nieregularna, trzeba ją znać na pamięć.";
+  if (v.inf.endsWith("cer")) return "Pisownia: c → ç przed a/o, żeby zachować wymowę [s]: nous " + P[3] + ", " + je(I[0]) + ".";
+  let s = "";
+  if (v.inf.endsWith("ger")) s = "Pisownia: g → ge przed a/o, żeby zachować wymowę [ʒ]: nous " + P[3] + ", " + je(I[0]) + ". ";
+  const m = { e_è: "e → è", "é_è": "é → è", dbl: "podwojona spółgłoska", yer: "y → i" }[v.model];
+  if (m) s += "Zmiana tematu (" + m + ") w formach z niemym -e: " + je(P[0]) + ", ils " + P[5] + " — ale nous " + P[3] + ", vous " + P[4] + ".";
+  if (v.model === "yer" && v.inf === "envoyer") s += " Futur i conditionnel są nieregularne: j'enverrai, j'enverrais.";
+  if (v.model === "yer" && v.inf.endsWith("ayer")) s += " Obie formy są poprawne: je " + P[0] + " / je " + v.inf.slice(0, -2) + "e.";
+  return s.trim();
+}
+
+/* PC: formy dla danego czasownika posiłkowego */
+function pcForms(v, aux, p, fem) {
+  const a = AUX[aux][p], pp = v.pp;
+  if (aux === "avoir") return { accepted: [a + " " + pp], shown: a + " " + pp };
+  switch (p) {
+    case 0: case 1: return { accepted: [a + " " + pp, a + " " + pp + "e"], shown: a + " " + pp + "(e)" };
+    case 2: return fem ? { accepted: [a + " " + pp + "e"], shown: a + " " + pp + "e" }
+                       : { accepted: [a + " " + pp], shown: a + " " + pp };
+    case 3: return { accepted: [a + " " + pp + "s", a + " " + pp + "es"], shown: a + " " + pp + "(e)s" };
+    case 4: return { accepted: [pp, pp + "e", pp + "s", pp + "es"].map(x => a + " " + x), shown: a + " " + pp + "(e)(s)" };
+    case 5: return fem ? { accepted: [a + " " + pp + "es"], shown: a + " " + pp + "es" }
+                       : { accepted: [a + " " + pp + "s"], shown: a + " " + pp + "s" };
+  }
+}
+/*  Zwraca { accepted: [formy bez zaimka], shown, altShown? } */
+function answerFor(v, tense, p, fem) {
+  if (tense !== "pc") {
+    const form = v.t[tense][p];
+    const acc = [form];
+    if (v.alt && v.alt[tense] && v.alt[tense][p]) acc.push(...v.alt[tense][p]);
+    return { accepted: acc, shown: form };
+  }
+  const main = pcForms(v, v.aux, p, fem);
+  if (!v.aux2) return main;
+  const alt = pcForms(v, v.aux2, p, fem);
+  return { accepted: main.accepted.concat(alt.accepted), shown: main.shown, altShown: alt.shown, altAccepted: alt.accepted };
+}
+
+function pronoun(p, fem) {
+  return ["je", "tu", fem ? "elle" : "il", "nous", "vous", fem ? "elles" : "ils"][p];
+}
+const startsVowel = s => /^[aeiouyhàâäéèêëîïôöûùü]/i.test(s);
+
+// pełna forma z zaimkiem (i "que" w subjonctif), z elizją: j'aime, qu'il, que j'aie
+function fullForm(p, fem, tense, verbPart) {
+  let pr = pronoun(p, fem);
+  let s = (p === 0 && startsVowel(verbPart)) ? "j'" + verbPart : pr + " " + verbPart;
+  if (tense === "subj") s = (startsVowel(s) ? "qu'" : "que ") + s;
+  return s;
+}
+// etykieta przed polem odpowiedzi
+function promptLabel(p, fem, tense) {
+  const pr = pronoun(p, fem);
+  if (tense !== "subj") return pr;
+  return (startsVowel(pr) ? "qu'" : "que ") + pr;
+}
+
+/* ---------- sprawdzanie ---------- */
+function normalize(s) {
+  s = (s || "").normalize("NFC").toLowerCase()
+    .replace(/[’‘`´ʼ]/g, "'")
+    .replace(/\s+/g, " ").trim()
+    .replace(/[.!?,;]+$/, "").trim();
+  s = s.replace(/^qu(?:e\s+|'\s*)/, "");
+  s = s.replace(/^(?:je\s+|j'\s*|tu\s+|il\s+|elle\s+|on\s+|nous\s+|vous\s+|ils\s+|elles\s+)/, "");
+  return s.replace(/\s*'\s*/g, "'");
+}
+const deaccent = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/œ/g, "oe").replace(/æ/g, "ae");
+
+/* Wynik: { status: "ok" | "accent" | "agree" | "aux" | "bad", note } */
+function check(v, tense, p, fem, input) {
+  const ans = answerFor(v, tense, p, fem);
+  const u = normalize(input);
+  if (!u) return { status: "empty" };
+  if (ans.accepted.includes(u)) {
+    let note = "";
+    if (v.alt && v.alt[tense] && v.alt[tense][p] && v.alt[tense][p].includes(u))
+      note = (v.altKinds || {})[tense] === "reform"
+        ? "Ten zapis (ortografia po reformie 1990) też jest poprawny, ale częściej spotkasz: " + ans.shown + "."
+        : "Obie formy są poprawne: " + ans.shown + " / " + u + ".";
+    return { status: "ok", note, usedAlt: !!(ans.altAccepted && ans.altAccepted.includes(u)) };
+  }
+  if (ans.accepted.some(a => deaccent(a) === deaccent(u)))
+    return { status: "accent", note: "Litery się zgadzają, ale akcenty nie." };
+  if (tense === "pc") {
+    // dobra forma, zła zgoda rodzaju/liczby
+    if (v.aux === "être" || v.aux2 === "être") {
+      const all = [0,1,2,3,4,5].flatMap(q => [true, false].flatMap(f => pcForms(v, "être", q, f).accepted));
+      const a = AUX["être"][p];
+      if (u.startsWith(a + " ") && all.some(x => deaccent(x) === deaccent(u)))
+        return { status: "agree", note: "Z être imiesłów uzgadnia się z podmiotem (rodzaj i liczba)." };
+    }
+    // zły czasownik posiłkowy
+    const other = v.aux === "avoir" ? "être" : "avoir";
+    if (!v.aux2 && u.split(" ")[0] === AUX[other][p] || deaccent(u.split(" ")[0]) === deaccent(AUX[other][p]))
+      return { status: "aux", note: v.inf + " w passé composé łączy się z " + v.aux + ", nie z " + other + "." };
+  }
+  // pomylony czas – podpowiedź
+  for (const t of ["pres", "imp", "fut", "cond", "subj"]) {
+    if (t === tense) continue;
+    if (answerFor(v, t, p, fem).accepted.includes(u))
+      return { status: "bad", note: "To forma z czasu " + TENSE_BY_ID[t].fr + "." };
+  }
+  return { status: "bad", note: "" };
+}
+
+/* ---------- zapis postępów (localStorage, offline) ---------- */
+const STORE_KEY = "fr-conj-v1";
+let store = { err: {}, tot: {}, best: 0, settings: null, sets: [] };
+try {
+  const raw = localStorage.getItem(STORE_KEY);
+  if (raw) store = Object.assign(store, JSON.parse(raw));
+} catch (e) {}
+function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) {} }
+if (!Array.isArray(store.sets)) store.sets = [];
+store.sets.forEach(s => { s.verbs = s.verbs.filter(i => VERB_BY_INF[i]); });
+
+const ALL_TENSES = TENSES.map(t => t.id);
+let settings = store.settings || { tenses: ALL_TENSES.slice(), verbSet: "all", persons: [0, 1, 2, 3, 4, 5] };
+// migracja ze starszych wersji
+if (!settings.v3) {
+  if (settings.fixTense && settings.fixTense !== "rand") settings.tenses = [settings.fixTense];
+  else settings.tenses = ALL_TENSES.slice();               // nowe czasy (futur, conditionnel) włączone
+  if (settings.verbSet === "custom" && settings.verbs && settings.verbs.length && settings.verbs.length < VERBS.length) {
+    const id = Date.now().toString(36);
+    store.sets.push({ id, name: "Mój wybór", verbs: settings.verbs.filter(i => VERB_BY_INF[i]) });
+    settings.verbSet = "set:" + id;
+  }
+  delete settings.fixTense; delete settings.verbs;
+  settings.v3 = true;
+}
+settings.tenses = ALL_TENSES.filter(t => (settings.tenses || []).includes(t));
+if (!Array.isArray(settings.persons))
+  settings.persons = (settings.fixPerson == null || settings.fixPerson === "rand") ? [0, 1, 2, 3, 4, 5] : [Number(settings.fixPerson)];
+delete settings.fixPerson;
+settings.persons = [0, 1, 2, 3, 4, 5].filter(p => settings.persons.includes(p));
+if (settings.verbSet == null) settings.verbSet = "all";
+
+const VERB_SETS = [
+  { id: "all",   label: "Wszystkie", f: () => true },
+  { id: "top20", label: "Top 20",    f: v => v.tier === 1 },
+  { id: "top50", label: "Top 50",    f: v => v.tier >= 1 },
+  { id: "g1",    label: "Grupa 1",   f: v => v.cat === "g1" },
+  { id: "g2",    label: "Grupa 2",   f: v => v.cat === "g2" },
+  { id: "g3",    label: "Grupa 3",   f: v => v.cat === "g3" },
+  { id: "exc",   label: "Wyjątki",   f: v => v.cat === "exc" }
+];
+const VERB_SET_BY_ID = Object.fromEntries(VERB_SETS.map(x => [x.id, x]));
+const findSet = id => store.sets.find(s => s.id === id);
+function validVerbSet(id) {
+  if (VERB_SET_BY_ID[id]) return true;
+  return id && id.startsWith("set:") && !!findSet(id.slice(4));
+}
+if (!validVerbSet(settings.verbSet)) settings.verbSet = "all";
+function activeVerbs() {
+  if (settings.verbSet.startsWith("set:")) { const s = findSet(settings.verbSet.slice(4)); return s ? s.verbs.slice() : []; }
+  return VERBS.filter(VERB_SET_BY_ID[settings.verbSet].f).map(v => v.inf);
+}
+const activeTenses = () => settings.tenses;
+const activePersons = () => settings.persons;
+function persist() { store.settings = settings; save(); }
+
+/* ---------- losowanie (częściej to, co sprawia trudność) ---------- */
+let current = null, lastKey = null, answered = false;
+const session = { ok: 0, all: 0, streak: 0 };
+
+function pickItem() {
+  let pool = [];
+  for (const inf of activeVerbs())
+    for (const t of activeTenses())
+      for (const p of activePersons()) {
+        const key = inf + "|" + t + "|" + p;
+        const e = Math.min(store.err[key] || 0, 6);
+        pool.push({ inf, t, p, key, w: 1 + e * 3 });
+      }
+  if (!pool.length) return null;
+  if (pool.length > 1) pool = pool.filter(x => x.key !== lastKey);
+  let r = Math.random() * pool.reduce((s, x) => s + x.w, 0);
+  for (const x of pool) { r -= x.w; if (r <= 0) return x; }
+  return pool[pool.length - 1];
+}
+
+/* ---------- UI: wspólne ---------- */
+const $ = id => document.getElementById(id);
+const input = $("answer");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+// własne okienko potwierdzenia (działa też w aplikacji na Androida, gdzie confirm() bywa wyłączone)
+function askConfirm(msg, okLabel) {
+  return new Promise(resolve => {
+    const bg = document.createElement("div");
+    bg.className = "modal-bg";
+    bg.innerHTML = '<div class="modal" role="dialog"><p></p><div class="actions"><button data-r="0">Anuluj</button>' +
+      '<span class="spacer"></span><button data-r="1" class="primary danger-fill"></button></div></div>';
+    bg.querySelector("p").textContent = msg;
+    bg.querySelector('[data-r="1"]').textContent = okLabel || "OK";
+    const done = r => { bg.remove(); document.removeEventListener("keydown", onKey, true); resolve(r); };
+    const onKey = e => { if (e.key === "Escape") { e.stopPropagation(); done(false); } };
+    bg.addEventListener("click", e => { if (e.target === bg) done(false); const b = e.target.closest("button"); if (b) done(b.dataset.r === "1"); });
+    document.addEventListener("keydown", onKey, true);
+    document.body.appendChild(bg);
+    bg.querySelector('[data-r="0"]').focus();
+  });
+}
+let toastTimer = null;
+function toast(msg) {
+  const t = $("toast");
+  t.textContent = msg; t.classList.remove("hidden");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add("hidden"), 2200);
+}
+
+/* ---------- klawiatura znaków ---------- */
+const SPECIAL = ["é", "è", "ê", "à", "â", "î", "ô", "û", "ç", "œ", "ë", "ï", "ù", "ü", "'", "⌫"];
+const DIGIT = { "1": "é", "2": "è", "3": "ê", "4": "à", "5": "â", "6": "î", "7": "ô", "8": "û", "9": "ç", "0": "œ" };
+const DIGIT_OF = Object.fromEntries(Object.entries(DIGIT).map(([d, c]) => [c, d]));
+
+function insertChar(ch) {
+  if (answered) return;
+  const s = input.selectionStart ?? input.value.length, e = input.selectionEnd ?? input.value.length;
+  if (ch === "⌫") {
+    if (s !== e) input.setRangeText("", s, e, "end");
+    else if (s > 0) input.setRangeText("", s - 1, s, "end");
+  } else {
+    input.setRangeText(ch, s, e, "end");
+  }
+  input.classList.remove("ok", "bad", "warn");
+  input.focus();
+}
+function buildKeys() {
+  const box = $("keys");
+  for (const ch of SPECIAL) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.innerHTML = esc(ch) + (DIGIT_OF[ch] ? "<small>" + DIGIT_OF[ch] + "</small>" : "");
+    b.title = ch === "⌫" ? "usuń znak" : "wstaw " + ch;
+    // nie zabieraj fokusu z pola (klawiatura na telefonie nie znika)
+    b.addEventListener("pointerdown", ev => ev.preventDefault());
+    b.addEventListener("mousedown", ev => ev.preventDefault());
+    b.addEventListener("click", () => insertChar(ch));
+    box.appendChild(b);
+  }
+}
+
+/* ---------- pytanie / odpowiedź ---------- */
+// Na ekranach dotykowych nie ustawiamy kursora w polu odpowiedzi „sami z siebie” (otwierałoby to klawiaturę) —
+// tylko w toku ćwiczenia: Dalej, Enter, po sprawdzeniu.
+const COARSE = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches);
+function nextQuestion(opts) {
+  const noFocus = !!(opts && opts.noFocus);
+  const it = pickItem();
+  answered = false;
+  $("feedback").className = "feedback";
+  $("feedback").innerHTML = "";
+  $("tableBox").innerHTML = "";
+  $("tableBtn").classList.add("hidden");
+  $("nextBtn").classList.add("hidden");
+  $("dunnoBtn").classList.remove("hidden");
+  $("checkBtn").disabled = false;
+  updateAnswerHint();
+  input.readOnly = false;
+  input.value = "";
+  input.className = "";
+  if (!it) {
+    current = null;
+    $("verb").textContent = "—";
+    $("trans").textContent = !activeTenses().length ? "Zaznacz co najmniej jeden czas na liście „Czasy”."
+      : !activePersons().length ? "Zaznacz co najmniej jedną osobę na liście „Osoby”."
+      : "Wybrany zestaw nie ma czasowników — dodaj je w zakładce Czasowniki.";
+    $("quiz").className = "card";
+    $("pron").textContent = "";
+    $("tiles").classList.add("hidden");
+    $("groupChip").textContent = "";
+    $("gIco").className = "gico"; $("gIco").textContent = ""; $("transIn").textContent = "";
+    return;
+  }
+  const v = VERB_BY_INF[it.inf];
+  const fem = (it.p === 2 || it.p === 5) && Math.random() < 0.5;
+  current = { v, tense: it.t, p: it.p, fem, key: it.key };
+  lastKey = it.key;
+  const T = TENSE_BY_ID[it.t];
+  $("quiz").className = "card t-" + it.t;
+  $("answerCard").className = "card side t-" + it.t;
+  $("tiles").classList.remove("hidden");
+  const pl = fem ? PRON_PL_F[it.p] : PRON_PL[it.p];
+  const plural = it.p >= 3;
+  $("tenseTile").innerHTML = tenseIcon(it.t) +
+    '<div><div class="lbl">czas</div><div class="big">' + esc(T.big) + '</div><div class="small">' + esc(T.sub) + "</div></div>";
+  $("personTile").className = "tile person" + (plural ? " plural" : "");
+  $("personTile").innerHTML = personIcon(it.p, fem) +
+    '<div><div class="lbl">osoba · ' + (plural ? "<b>l. mnoga</b>" : "l. poj.") + '</div><div class="big">' + esc(pronoun(it.p, fem)) +
+    '</div><div class="small"><span class="pl">' + esc(pl) + "</span> · " + esc(PERSON_PL[it.p]) + "</div></div>";
+  for (const el of [$("tenseTile"), $("personTile")]) { el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); }
+  $("groupChip").textContent = catLabel(v);
+  $("gIco").className = "gico g-" + v.cat;
+  $("gIco").textContent = { g1: "1", g2: "2", g3: "3", exc: "!" }[v.cat];
+  $("gIco").title = catLabel(v);
+  $("verb").textContent = v.inf;
+  $("trans").textContent = v.pl;
+  $("transIn").textContent = v.pl;
+  $("pron").textContent = promptLabel(it.p, fem, it.t);
+  if (!noFocus && !$("tab-practice").classList.contains("hidden")) input.focus();
+}
+
+function finish(res, userText) {
+  const { v, tense, p, fem, key } = current;
+  const ans = answerFor(v, tense, p, fem);
+  const good = res.status === "ok";
+  answered = true;
+  input.readOnly = true;
+  $("checkBtn").disabled = true;
+  $("dunnoBtn").classList.add("hidden");
+  $("nextBtn").classList.remove("hidden");
+  $("tableBtn").classList.remove("hidden");
+
+  session.all++;
+  store.tot[tense] = store.tot[tense] || [0, 0];
+  store.tot[tense][1]++;
+  if (good) {
+    session.ok++; session.streak++;
+    store.tot[tense][0]++;
+    store.best = Math.max(store.best || 0, session.streak);
+    store.err[key] = Math.max(0, (store.err[key] || 0) - 1);
+    if (!store.err[key]) delete store.err[key];
+  } else {
+    session.streak = 0;
+    store.err[key] = (store.err[key] || 0) + 2;
+  }
+  save();
+  renderStats();
+
+  const cls = good ? "ok" : (res.status === "accent" || res.status === "agree") ? "warn" : "bad";
+  input.className = cls;
+  const head = {
+    ok: "Dobrze!",
+    accent: "Prawie — błąd w akcentach",
+    agree: "Prawie — brak uzgodnienia",
+    aux: "Zły czasownik posiłkowy",
+    bad: "Niestety nie",
+    dunno: "Poprawna odpowiedź"
+  }[res.status];
+  let html = '<div class="head">' + head + "</div>";
+  html += '<div class="correct">' + esc(fullForm(p, fem, tense, ans.shown)) + "</div>";
+  if (!good && userText) html += '<div class="yours">Twoja odpowiedź: ' + esc(userText) + "</div>";
+  if (res.note) html += '<div class="note">' + esc(res.note) + "</div>";
+  if (tense === "pc" && v.aux2) {
+    const mainFull = fullForm(p, fem, "pc", ans.shown), altFull = fullForm(p, fem, "pc", ans.altShown);
+    let t;
+    if (v.aux === "être") t = res.usedAlt
+      ? "Avoir jest poprawne, gdy czasownik ma dopełnienie (np. „… les valises”). Bez dopełnienia: " + mainFull + "."
+      : "Z dopełnieniem bliższym (np. „… les valises”) używa się avoir: " + altFull + ".";
+    else t = res.usedAlt
+      ? "Être jest poprawne bez dopełnienia (passer par / chez qqn). Z dopełnieniem: " + mainFull + "."
+      : "Bez dopełnienia (passer par / chez qqn) używa się être: " + altFull + ".";
+    html += '<div class="note">' + esc(t) + "</div>";
+  }
+  if ((tense === "fut" || tense === "cond") && !good) {
+    const st = v.futStem, reg = v.inf.endsWith("re") ? v.inf.slice(0, -1) : v.inf;
+    html += '<div class="note">' + esc(st !== reg
+      ? "Nieregularny temat futur/conditionnel: " + st + "- (" + v.t.fut[0] + ", " + v.t.cond[0] + ")."
+      : "Futur = bezokolicznik" + (v.inf.endsWith("re") ? " bez -e" : "") + " + -ai, -as, -a, -ons, -ez, -ont; conditionnel = ten sam temat + końcówki imparfait.") + "</div>";
+  }
+  if (v.cat === "exc") { const rn = ruleNote(v); if (rn) html += '<div class="note">' + esc(rn) + "</div>"; }
+  if (tense === "pc" && (v.aux === "être" && !res.usedAlt) && good && (p !== 2 && p !== 5))
+    html += '<div class="note">(e)/(s) — końcówka zależy od rodzaju i liczby osób.</div>';
+  const fb = $("feedback");
+  fb.className = "feedback show " + cls;
+  fb.innerHTML = html;
+  if (!good || document.body.classList.contains("two")) showTable();
+  updateAnswerHint();
+  input.focus({ preventScroll: true });
+}
+
+function doCheck() {
+  if (!current || answered) return;
+  const txt = input.value;
+  const res = check(current.v, current.tense, current.p, current.fem, txt);
+  if (res.status === "empty") { input.focus(); return; }
+  finish(res, txt.trim());
+}
+function doDunno() {
+  if (!current || answered) return;
+  finish({ status: "dunno", note: "" }, "");
+}
+
+function conjRows(v, tense, curP, curFem) {
+  let rows = "";
+  for (let q = 0; q < 6; q++) {
+    const f = (q === curP) ? curFem : false;
+    const a = answerFor(v, tense, q, f);
+    rows += '<tr class="' + (q === curP ? "cur" : "") + '"><td>' + esc(fullForm(q, f, tense, a.shown)) +
+      '</td><td class="pl">' + PERSON_PL[q] + "</td></tr>";
+  }
+  return rows;
+}
+function showTable() {
+  if (!current) return;
+  const { v, tense, p, fem } = current;
+  $("tableBox").innerHTML = '<table class="conj">' + conjRows(v, tense, p, fem) + "</table>";
+  $("tableBtn").classList.add("hidden");
+}
+
+/* ---------- statystyki ---------- */
+function pct(a, b) { return b ? Math.round(100 * a / b) : 0; }
+function renderStats() {
+  const av = new Set(activeVerbs()), at = activeTenses(), ap = activePersons();
+  const due = Object.keys(store.err).filter(k => {
+    const [inf, t, p] = k.split("|");
+    return av.has(inf) && at.includes(t) && ap.includes(Number(p));
+  }).length;
+  $("statbar").innerHTML =
+    "<span>Sesja: <b>" + session.ok + "/" + session.all + "</b>" + (session.all ? " (" + pct(session.ok, session.all) + "%)" : "") + "</span>" +
+    "<span>Seria: <b>" + session.streak + "</b></span>" +
+    "<span>Rekord: <b>" + (store.best || 0) + "</b></span>" +
+    "<span>Do powtórki: <b>" + due + "</b></span>";
+
+  $("tstats").innerHTML = TENSES.map(t => {
+    const [ok, all] = store.tot[t.id] || [0, 0];
+    return '<div class="tstat"><div class="n">' + t.fr + " · " + all + " odp.</div>" +
+      '<div class="v">' + (all ? pct(ok, all) + "%" : "—") + "</div>" +
+      '<div class="bar"><i style="width:' + pct(ok, all) + "%;background:var(--t-" + t.id + '-fill)"></i></div></div>';
+  }).join("");
+
+  const byVerb = {};
+  for (const [k, n] of Object.entries(store.err)) {
+    const inf = k.split("|")[0];
+    byVerb[inf] = (byVerb[inf] || 0) + n;
+  }
+  const top = Object.entries(byVerb).sort((a, b) => b[1] - a[1]).slice(0, 8).map(x => x[0]);
+  $("weak").innerHTML = top.length
+    ? "Najczęściej mylone: <b>" + top.map(esc).join("</b>, <b>") + "</b> — pojawiają się częściej, dopóki ich nie opanujesz."
+    : "Błędne odpowiedzi będą wracać częściej, dopóki ich nie opanujesz.";
+}
+
+/* ---------- lista czasowników (zestawy gotowe + własne) ---------- */
+function buildVerbSel() {
+  let h = '<optgroup label="Gotowe zestawy">' + VERB_SETS.map(x =>
+    '<option value="' + x.id + '">' + esc(x.label) + " (" + VERBS.filter(x.f).length + ")</option>").join("") + "</optgroup>";
+  h += '<optgroup label="Moje zestawy">' + store.sets.map(s =>
+    '<option value="set:' + s.id + '">★ ' + esc(s.name) + " (" + s.verbs.length + ")</option>").join("") +
+    '<option value="__new">＋ Nowy zestaw…</option></optgroup>';
+  $("verbSel").innerHTML = h;
+  $("verbSel").value = settings.verbSet;
+  $("verbSel").className = settings.verbSet === "all" ? "" : "fixed";
+}
+$("verbSel").addEventListener("change", e => {
+  if (e.target.value === "__new") { e.target.value = settings.verbSet; showTab("verbs"); startNewSet(); return; }
+  settings.verbSet = e.target.value;
+  buildVerbSel(); persist(); renderStats(); nextQuestion({ noFocus: COARSE });
+});
+/* ---------- osoby: rozwijana lista z checkboxami ---------- */
+const PERS = [
+  { fr: "je", pl: "ja" }, { fr: "tu", pl: "ty" }, { fr: "il / elle", pl: "on / ona" },
+  { fr: "nous", pl: "my" }, { fr: "vous", pl: "wy" }, { fr: "ils / elles", pl: "oni / one" }
+];
+const PERS_SHORT = ["je", "tu", "il", "nous", "vous", "ils"];
+function renderPersonBtn() {
+  const sel = activePersons();
+  let label;
+  if (sel.length === 6) label = "🎲 Wszystkie (6)";
+  else if (!sel.length) label = "— brak —";
+  else if (sel.length === 3 && sel.every(p => p < 3)) label = "liczba pojedyncza";
+  else if (sel.length === 3 && sel.every(p => p >= 3)) label = "liczba mnoga";
+  else if (sel.length === 1) label = PERS[sel[0]].fr + " · " + PERS[sel[0]].pl;
+  else label = sel.map(p => PERS_SHORT[p]).join(" + ");
+  $("personBtn").innerHTML = '<span class="lab">' + esc(label) + "</span>";
+  $("personBtn").className = "ms-btn" + (sel.length < 6 ? " fixed" : "");
+}
+function renderPersonPop() {
+  const sel = activePersons();
+  const row = p => '<label class="ms-row"><input type="checkbox" value="' + p + '"' + (sel.includes(p) ? " checked" : "") + ">" +
+    '<span class="pic">' + personIcon(p, false) + '</span><span class="txt"><b>' + esc(PERS[p].fr) + "</b><small>" +
+    esc(PERS[p].pl + " · " + PERSON_PL[p]) + "</small></span></label>";
+  $("personPop").innerHTML =
+    '<div class="ms-sep">liczba pojedyncza</div>' + [0, 1, 2].map(row).join("") +
+    '<div class="ms-sep">liczba mnoga</div>' + [3, 4, 5].map(row).join("") +
+    '<div class="ms-foot"><button type="button" data-a="all">Wszystkie</button><button type="button" data-a="sg">L. poj.</button>' +
+    '<button type="button" data-a="pl">L. mn.</button><span class="spacer"></span><button type="button" class="primary" data-a="close">Gotowe</button></div>';
+}
+function setPersons(list) {
+  settings.persons = [0, 1, 2, 3, 4, 5].filter(p => list.includes(p));
+  persist(); renderPersonBtn(); renderStats();
+  if (!current || !settings.persons.includes(current.p)) nextQuestion({ noFocus: COARSE });
+}
+function openPersonPop(open) {
+  const pop = $("personPop");
+  const willOpen = open ?? pop.classList.contains("hidden");
+  if (willOpen) { openTensePop(false); renderPersonPop(); }
+  pop.classList.toggle("hidden", !willOpen);
+  $("personBtn").setAttribute("aria-expanded", String(willOpen));
+  if (!willOpen && !COARSE && !$("tab-practice").classList.contains("hidden") && !answered) input.focus({ preventScroll: true });
+}
+$("personBtn").addEventListener("click", () => openPersonPop());
+$("personPop").addEventListener("change", e => {
+  if (e.target.type !== "checkbox") return;
+  setPersons([...$("personPop").querySelectorAll("input:checked")].map(x => Number(x.value)));
+});
+$("personPop").addEventListener("click", e => {
+  e.stopPropagation();   // przyciski są przerysowywane — nie zamykaj listy
+  const a = e.target.dataset && e.target.dataset.a;
+  if (!a) return;
+  if (a === "all") setPersons([0, 1, 2, 3, 4, 5]);
+  if (a === "sg") setPersons([0, 1, 2]);
+  if (a === "pl") setPersons([3, 4, 5]);
+  if (a === "close") { openPersonPop(false); return; }
+  renderPersonPop();
+});
+document.addEventListener("click", e => {
+  if (!$("personPop").classList.contains("hidden") && document.contains(e.target) && !$("personMs").contains(e.target)) openPersonPop(false);
+});
+
+
+/* ---------- czasy: rozwijana lista z checkboxami ---------- */
+function renderTenseBtn() {
+  const sel = activeTenses();
+  let label;
+  if (sel.length === ALL_TENSES.length) label = "🎲 Wszystkie (" + sel.length + ")";
+  else if (!sel.length) label = "— brak —";
+  else if (sel.length === 1) label = TENSE_BY_ID[sel[0]].fr;
+  else if (sel.length <= 3) label = sel.map(t => TENSE_BY_ID[t].short).join(" + ");
+  else label = sel.length + " czasy";
+  $("tenseBtn").innerHTML = '<span class="dots">' + sel.map(t => '<i style="background:var(--t-' + t + '-fill)"></i>').join("") +
+    '</span><span class="lab">' + esc(label) + "</span>";
+  $("tenseBtn").className = "ms-btn" + (sel.length === 1 ? " fx-" + sel[0] : sel.length < ALL_TENSES.length ? " fixed" : "");
+}
+function renderTensePop() {
+  const sel = activeTenses();
+  $("tensePop").innerHTML = TENSES.map(t =>
+    '<label class="ms-row t-' + t.id + '"><input type="checkbox" value="' + t.id + '"' + (sel.includes(t.id) ? " checked" : "") + '>' +
+    '<span class="sw"></span><span class="txt"><b>' + esc(t.fr) + "</b><small>" + esc(t.pl) + "</small></span></label>").join("") +
+    '<div class="ms-foot"><button type="button" data-a="all">Wszystkie</button><button type="button" data-a="none">Żadne</button>' +
+    '<span class="spacer"></span><button type="button" class="primary" data-a="close">Gotowe</button></div>';
+}
+function setTenses(list) {
+  settings.tenses = ALL_TENSES.filter(t => list.includes(t));
+  persist(); renderTenseBtn(); renderStats();
+  if (!current || !settings.tenses.includes(current.tense)) nextQuestion({ noFocus: COARSE });
+}
+function openTensePop(open) {
+  const pop = $("tensePop");
+  const willOpen = open ?? pop.classList.contains("hidden");
+  if (willOpen) { openPersonPop(false); renderTensePop(); }
+  pop.classList.toggle("hidden", !willOpen);
+  $("tenseBtn").setAttribute("aria-expanded", String(willOpen));
+  if (!willOpen && !COARSE && !$("tab-practice").classList.contains("hidden") && !answered) input.focus({ preventScroll: true });
+}
+$("tenseBtn").addEventListener("click", () => openTensePop());
+$("tensePop").addEventListener("change", e => {
+  if (e.target.type !== "checkbox") return;
+  const list = [...$("tensePop").querySelectorAll("input:checked")].map(x => x.value);
+  setTenses(list);
+});
+$("tensePop").addEventListener("click", e => {
+  e.stopPropagation();   // przyciski są przerysowywane — nie zamykaj listy
+  const a = e.target.dataset && e.target.dataset.a;
+  if (!a) return;
+  if (a === "all") { setTenses(ALL_TENSES); renderTensePop(); }
+  if (a === "none") { setTenses([]); renderTensePop(); }
+  if (a === "close") openTensePop(false);
+});
+document.addEventListener("click", e => {
+  if (!$("tensePop").classList.contains("hidden") && document.contains(e.target) && !$("tenseMs").contains(e.target)) openTensePop(false);
+});
+
+/* ---------- zakładki ---------- */
+function showTab(name) {
+  for (const t of ["practice", "learn", "verbs", "stats"]) $("tab-" + t).classList.toggle("hidden", t !== name);
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
+  openTensePop(false); openPersonPop(false);
+  if (name === "practice") {
+    buildVerbSel();
+    if (!current || !activeVerbs().includes(current.v.inf) || !activeTenses().includes(current.tense)) nextQuestion({ noFocus: COARSE });
+    else if (!answered && !COARSE) input.focus({ preventScroll: true });
+  }
+  if (name === "verbs") { renderSetList(); renderEditor(); }
+  if (name === "stats") renderStats();
+  if (name === "learn") renderLearn();
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll("#tabs button").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
+
+/* ---------- zakładka Czasowniki: zestawy ---------- */
+let editingId = null;          // id edytowanego zestawu albo null = nowy
+let draft = new Set();         // zaznaczone czasowniki
+let filter = "all", query = "";
+const openConj = new Set();
+
+const FILTERS = [
+  ["all", "Wszystkie"], ["top20", "★ Top 20"], ["top50", "☆ Top 50"],
+  ["g1", "Grupa 1"], ["g2", "Grupa 2"], ["g3", "Grupa 3"], ["exc", "Wyjątki"], ["sel", "✓ Zaznaczone"]
+];
+const CAT_BADGE = { g1: "G1", g2: "G2", g3: "G3", exc: "WYJ." };
+
+function renderSetList() {
+  const box = $("setList");
+  if (!store.sets.length) {
+    box.innerHTML = '<p class="muted">Nie masz jeszcze własnych zestawów. Zaznacz czasowniki poniżej, nadaj nazwę i zapisz — zestaw pojawi się na liście „Czasowniki” w ćwiczeniu.</p>';
+    return;
+  }
+  box.innerHTML = store.sets.map(s =>
+    '<div class="setcard' + (s.id === editingId ? " editing" : "") + (settings.verbSet === "set:" + s.id ? " active" : "") + '" data-id="' + s.id + '">' +
+      '<div class="sc-main"><div class="sc-name">' + esc(s.name) + '</div><div class="sc-sub">' + s.verbs.length + " czas. · " +
+      esc(s.verbs.slice().sort((a, b) => a.localeCompare(b, "fr")).slice(0, 6).join(", ")) + (s.verbs.length > 6 ? "…" : "") + "</div></div>" +
+      '<div class="sc-btns"><button data-act="play" class="primary">Ćwicz</button><button data-act="edit">Edytuj</button></div>' +
+    "</div>").join("");
+}
+$("setList").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const id = b.closest(".setcard").dataset.id;
+  if (b.dataset.act === "play") practiceSet(id);
+  if (b.dataset.act === "edit") editSet(id);
+});
+function practiceSet(id) {
+  settings.verbSet = "set:" + id; persist();
+  showTab("practice"); nextQuestion({ noFocus: COARSE });
+  toast("Ćwiczysz zestaw: " + findSet(id).name);
+}
+function editSet(id) {
+  const s = findSet(id); if (!s) return;
+  editingId = id; draft = new Set(s.verbs);
+  $("setName").value = s.name;
+  filter = "sel"; query = ""; $("search").value = "";
+  renderSetList(); renderEditor();
+  $("editor").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function startNewSet() {
+  editingId = null; draft = new Set();
+  $("setName").value = ""; filter = "all"; query = ""; $("search").value = "";
+  renderSetList(); renderEditor();
+  setTimeout(() => { $("editor").scrollIntoView({ behavior: "smooth", block: "start" }); $("setName").focus({ preventScroll: true }); }, 50);
+}
+$("newSetBtn").addEventListener("click", startNewSet);
+
+const fold = s => deaccent(s.toLowerCase());
+function visibleVerbs() {
+  const q = fold(query.trim());
+  return VERBS.filter(v => {
+    if (filter === "sel" && !draft.has(v.inf)) return false;
+    if (filter !== "all" && filter !== "sel" && !VERB_SET_BY_ID[filter].f(v)) return false;
+    if (q && !fold(v.inf).includes(q) && !fold(v.pl).includes(q)) return false;
+    return true;
+  });
+}
+function conjBlock(v) {
+  return '<div class="conjgrid">' + TENSES.map(t =>
+    '<div class="cg t-' + t.id + '"><div class="cg-h">' + esc(t.fr) + '</div>' +
+    [0, 1, 2, 3, 4, 5].map(q => "<div>" + esc(fullForm(q, false, t.id, answerFor(v, t.id, q, false).shown)) + "</div>").join("") +
+    "</div>").join("") + "</div>";
+}
+function renderEditor() {
+  $("edTitle").textContent = editingId ? "Edycja zestawu" : "Nowy zestaw";
+  $("deleteSet").classList.toggle("hidden", !editingId);
+  $("saveSet").textContent = editingId ? "Zapisz zmiany" : "Zapisz zestaw";
+  $("filters").innerHTML = FILTERS.map(([id, l]) =>
+    '<button type="button" class="fchip' + (filter === id ? " on" : "") + '" data-f="' + id + '">' + esc(l) + "</button>").join("");
+  const vis = visibleVerbs();
+  $("vlist").innerHTML = vis.length ? vis.map(v =>
+    '<div class="vrow' + (draft.has(v.inf) ? " on" : "") + '" data-inf="' + esc(v.inf) + '">' +
+      '<span class="cb"></span>' +
+      '<span class="vi"><b>' + esc(v.inf) + "</b>" + (v.tier ? '<span class="tier">' + (v.tier === 1 ? "★" : "☆") + "</span>" : "") +
+      '<span class="vpl">' + esc(v.pl) + "</span></span>" +
+      '<span class="badge b-' + v.cat + '">' + CAT_BADGE[v.cat] + "</span>" +
+      '<button type="button" class="conjbtn" title="pokaż odmianę">' + (openConj.has(v.inf) ? "▴" : "▾") + "</button>" +
+    "</div>" + (openConj.has(v.inf) ? conjBlock(v) : "")).join("")
+    : '<p class="muted" style="padding:10px 4px">Brak czasowników dla tego filtra.</p>';
+  $("selVisible").textContent = "Zaznacz widoczne (" + vis.length + ")";
+  updateCount();
+}
+function updateCount() {
+  $("selCount").textContent = "zaznaczono: " + draft.size;
+  $("edMsg").classList.add("hidden");
+}
+$("filters").addEventListener("click", e => {
+  const b = e.target.closest(".fchip"); if (!b) return;
+  filter = b.dataset.f; renderEditor();
+});
+$("search").addEventListener("input", e => { query = e.target.value; renderEditor(); });
+$("vlist").addEventListener("click", e => {
+  const row = e.target.closest(".vrow"); if (!row) return;
+  const inf = row.dataset.inf;
+  if (e.target.closest(".conjbtn")) {
+    openConj.has(inf) ? openConj.delete(inf) : openConj.add(inf);
+    renderEditor(); return;
+  }
+  draft.has(inf) ? draft.delete(inf) : draft.add(inf);
+  row.classList.toggle("on", draft.has(inf));
+  if (filter === "sel" && !draft.has(inf)) renderEditor(); else updateCount();
+});
+$("selVisible").addEventListener("click", () => { visibleVerbs().forEach(v => draft.add(v.inf)); renderEditor(); });
+$("unselVisible").addEventListener("click", () => { visibleVerbs().forEach(v => draft.delete(v.inf)); renderEditor(); });
+
+function edError(msg) { const m = $("edMsg"); m.textContent = msg; m.classList.remove("hidden"); }
+$("saveSet").addEventListener("click", () => {
+  const name = $("setName").value.trim();
+  if (!draft.size) return edError("Zaznacz co najmniej jeden czasownik.");
+  if (!name) { $("setName").focus(); return edError("Podaj nazwę zestawu."); }
+  if (store.sets.some(s => s.name.toLowerCase() === name.toLowerCase() && s.id !== editingId))
+    return edError("Masz już zestaw o tej nazwie.");
+  const verbs = VERBS.map(v => v.inf).filter(i => draft.has(i));
+  if (editingId) Object.assign(findSet(editingId), { name, verbs });
+  else { editingId = Date.now().toString(36); store.sets.push({ id: editingId, name, verbs }); }
+  save(); buildVerbSel(); renderSetList(); renderEditor();
+  toast("Zapisano zestaw „" + name + "” (" + verbs.length + ")");
+});
+$("practiceDraft").addEventListener("click", () => {
+  if (!draft.size) return edError("Zaznacz co najmniej jeden czasownik.");
+  if (editingId && findSet(editingId)) {
+    // ćwicz zapisany zestaw (z bieżącymi zmianami zapisanymi)
+    Object.assign(findSet(editingId), { verbs: VERBS.map(v => v.inf).filter(i => draft.has(i)) });
+    save(); practiceSet(editingId);
+  } else {
+    // zestaw tymczasowy — zapisz pod automatyczną nazwą
+    const name = $("setName").value.trim() || ("Zestaw " + (store.sets.length + 1));
+    editingId = Date.now().toString(36);
+    store.sets.push({ id: editingId, name, verbs: VERBS.map(v => v.inf).filter(i => draft.has(i)) });
+    save(); practiceSet(editingId);
+  }
+});
+$("deleteSet").addEventListener("click", async () => {
+  const s = findSet(editingId); if (!s) return;
+  if (!(await askConfirm("Usunąć zestaw „" + s.name + "”?", "Usuń"))) return;
+  store.sets = store.sets.filter(x => x.id !== editingId);
+  if (settings.verbSet === "set:" + editingId) { settings.verbSet = "all"; persist(); }
+  save(); toast("Usunięto zestaw „" + s.name + "”");
+  startNewSet(); buildVerbSel();
+});
+
+/* ---------- zdarzenia ---------- */
+$("checkBtn").addEventListener("click", doCheck);
+$("dunnoBtn").addEventListener("click", doDunno);
+$("nextBtn").addEventListener("click", nextQuestion);
+$("tableBtn").addEventListener("click", showTable);
+$("resetBtn").addEventListener("click", async () => {
+  if (!(await askConfirm("Wyzerować wszystkie statystyki i listę do powtórki? Zestawy czasowników zostaną.", "Wyzeruj"))) return;
+  store.err = {}; store.tot = {}; store.best = 0;
+  session.ok = session.all = session.streak = 0;
+  save(); renderStats();
+});
+input.addEventListener("keydown", ev => {
+  if (ev.key === "Enter") {
+    ev.preventDefault();
+    if (answered) nextQuestion();
+    else if (!input.value.trim()) doDunno();   // puste pole + Enter = „Nie wiem”
+    else doCheck();
+  } else if (ev.key === "Escape") {
+    ev.preventDefault();
+    doDunno();
+  } else if (DIGIT[ev.key] && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+    ev.preventDefault();
+    insertChar(DIGIT[ev.key]);
+  }
+});
+input.addEventListener("input", () => input.classList.remove("ok", "bad", "warn"));
+document.addEventListener("keydown", ev => {
+  if (ev.key === "Escape" && !$("tensePop").classList.contains("hidden")) { openTensePop(false); return; }
+  if (ev.key === "Escape" && !$("personPop").classList.contains("hidden")) { openPersonPop(false); return; }
+  if (ev.key === "Enter" && answered && document.activeElement !== input && !$("tab-practice").classList.contains("hidden")
+      && $("tensePop").classList.contains("hidden") && $("personPop").classList.contains("hidden") && !(document.activeElement && document.activeElement.tagName === "SELECT")) {
+    ev.preventDefault(); nextQuestion();
+  }
+});
+
+/* ---------- zakładka Nauka ---------- */
+const PRON6 = ["je", "tu", "il", "nous", "vous", "ils"];
+const endRow = (label, ends) => "<tr><th>" + label + "</th>" + ends.map(e => "<td>" + e + "</td>").join("") + "</tr>";
+const endTable = rows => '<table class="ends"><tr><th></th>' + PRON6.map(p => "<th>" + p + "</th>").join("") + "</tr>" + rows.join("") + "</table>";
+const LEARN = {
+  pres: {
+    how: "Temat = bezokolicznik bez końcówki <b>-er / -ir / -re</b>, do tego końcówki zależne od grupy:",
+    table: endTable([
+      endRow("gr. 1 · parl-er", ["e", "es", "e", "ons", "ez", "ent"]),
+      endRow("gr. 2 · fin-ir", ["is", "is", "it", "issons", "issez", "issent"]),
+      endRow("gr. 3 · często", ["s", "s", "t", "ons", "ez", "ent"])
+    ]),
+    ex: "je parle · nous finissons · il dort · ils prennent",
+    exc: "Najczęstsze nieregularne trzeba znać na pamięć: <b>être</b> (suis, es, est, sommes, êtes, sont), <b>avoir</b> (ai, as, a, avons, avez, ont), <b>aller</b> (vais, vas, va, allons, allez, vont), <b>faire</b> (… faites, font). Pisownia: nous commen<b>ç</b>ons, nous man<b>ge</b>ons, j'ach<b>è</b>te, j'appe<b>ll</b>e, je pa<b>i</b>e."
+  },
+  pc: {
+    how: "<b>avoir</b> albo <b>être</b> w présent + <b>participe passé</b>. Imiesłów: gr. 1 <b>-er → -é</b> (parlé), gr. 2 <b>-ir → -i</b> (fini), gr. 3 nieregularny (fait, dit, pris, mis, vu, eu, été, pu, su, voulu, venu, ouvert, écrit, lu, bu, né, mort).",
+    table: endTable([
+      endRow("avoir", ["ai", "as", "a", "avons", "avez", "ont"]),
+      endRow("être", ["suis", "es", "est", "sommes", "êtes", "sont"])
+    ]),
+    ex: "j'ai parlé · nous avons fini · elle est partie · ils sont venus",
+    exc: "Z <b>être</b>: czasowniki ruchu i zmiany stanu (aller, venir, arriver, partir, entrer, sortir, monter, descendre, tomber, rester, naître, mourir, devenir, revenir, rentrer, retourner) i wszystkie zwrotne. Wtedy imiesłów <b>uzgadnia się z podmiotem</b>: elle est allé<b>e</b>, ils sont parti<b>s</b>, elles sont venu<b>es</b>."
+  },
+  imp: {
+    how: "Weź formę <b>nous</b> z présent, odetnij <b>-ons</b> i dodaj końcówki:",
+    table: endTable([endRow("nous fais-ons", ["ais", "ais", "ait", "ions", "iez", "aient"])]),
+    ex: "nous finissons → je finissais · nous faisons → je faisais · nous buvons → je buvais",
+    exc: "Jedyny wyjątek: <b>être → j'étais</b>. Pisownia: je man<b>ge</b>ais, je commen<b>ç</b>ais (ale nous mangions, nous commencions)."
+  },
+  fut: {
+    how: "Weź <b>bezokolicznik</b> (przy -re odetnij końcowe <b>-e</b>) i dodaj końcówki — to prawie formy avoir:",
+    table: endTable([endRow("parler- / prendr-", ["ai", "as", "a", "ons", "ez", "ont"])]),
+    ex: "je parlerai · nous finirons · ils prendront",
+    exc: "Nieregularne tematy: être → <b>ser-</b>, avoir → <b>aur-</b>, aller → <b>ir-</b>, faire → <b>fer-</b>, pouvoir → <b>pourr-</b>, vouloir → <b>voudr-</b>, savoir → <b>saur-</b>, devoir → <b>devr-</b>, venir → <b>viendr-</b>, tenir → <b>tiendr-</b>, voir → <b>verr-</b>, envoyer → <b>enverr-</b>, courir → <b>courr-</b>, mourir → <b>mourr-</b>, recevoir → <b>recevr-</b>. Pisownia: j'ach<b>è</b>terai, j'appe<b>ll</b>erai, je pa<b>i</b>erai."
+  },
+  cond: {
+    how: "<b>Temat z futur</b> + <b>końcówki z imparfait</b>:",
+    table: endTable([endRow("parler- / ser-", ["ais", "ais", "ait", "ions", "iez", "aient"])]),
+    ex: "je parlerais · je serais · nous irions · ils voudraient",
+    exc: "Nieregularne są te same tematy co w futur. Uwaga: je parlera<b>i</b> (futur) ≠ je parlera<b>is</b> (conditionnel). Użycie: grzeczność (je voudrais…), gdybanie (si j'avais le temps, je voyagerais)."
+  },
+  subj: {
+    how: "Weź formę <b>ils</b> z présent, odetnij <b>-ent</b> i dodaj końcówki. <b>nous</b> i <b>vous</b> = jak w imparfait:",
+    table: endTable([endRow("ils finiss-ent", ["e", "es", "e", "ions", "iez", "ent"])]),
+    ex: "ils finissent → que je finisse · ils viennent → que je vienne, que nous venions",
+    exc: "Nieregularne: <b>être</b> (que je sois, nous soyons), <b>avoir</b> (que j'aie, nous ayons), <b>aller</b> (que j'aille, nous allions), <b>faire</b> (que je fasse), <b>pouvoir</b> (que je puisse), <b>savoir</b> (que je sache), <b>vouloir</b> (que je veuille, nous voulions). Używa się po <b>que</b> przy woli, uczuciach i konieczności: il faut que…, je veux que…, bien que…"
+  }
+};
+function renderLearn() {
+  if ($("learnBox").dataset.done) return;
+  let h = '<div class="card lcard intro"><h2>Grupy czasowników</h2><ul>' +
+    "<li><b>Grupa 1</b> — bezokolicznik na <b>-er</b> (poza aller). Regularne, to większość czasowników.</li>" +
+    "<li><b>Grupa 2</b> — <b>-ir</b> z nous <b>-issons</b> (finir → nous finissons).</li>" +
+    "<li><b>Grupa 3</b> — cała reszta: -re, -oir, -ir bez -issons i aller. Nieregularne, ale tworzą rodziny (venir → devenir, prendre → comprendre).</li>" +
+    "<li><b>Wyjątki pisowni w gr. 1</b> — -cer → <b>ç</b> i -ger → <b>ge</b> przed a/o; e/é → <b>è</b>, -eler/-eter → <b>ll/tt</b>, -yer → <b>i</b> przed niemym -e.</li></ul></div>";
+  for (const t of TENSES) {
+    const L = LEARN[t.id];
+    h += '<div class="card lcard t-' + t.id + '"><div class="lhead"><div><h2>' + esc(t.fr) + '</h2><div class="lsub">' + esc(t.pl) + "</div></div>" +
+      '<button class="lplay" data-t="' + t.id + '">Ćwicz ▶</button></div>' +
+      '<p class="lhow">' + L.how + "</p>" + L.table +
+      '<p class="lex"><span>np.</span> ' + L.ex + "</p>" +
+      '<p class="lexc">' + L.exc + "</p></div>";
+  }
+  $("learnBox").innerHTML = h;
+  $("learnBox").dataset.done = "1";
+}
+$("learnBox").addEventListener("click", e => {
+  const b = e.target.closest(".lplay"); if (!b) return;
+  settings.tenses = [b.dataset.t]; persist(); renderTenseBtn();
+  showTab("practice"); nextQuestion({ noFocus: COARSE });
+  toast("Ćwiczysz: " + TENSE_BY_ID[b.dataset.t].fr);
+});
+
+/* ---------- układ: 1 albo 2 kolumny ---------- */
+function applyLayout() {
+  const mode = settings.layout || (window.innerWidth >= 960 ? 2 : 1);
+  const two = mode === 2;
+  document.body.classList.toggle("two", two);
+  document.body.classList.toggle("compact", mode === 3);
+  const mv = (id, slot) => $(slot).appendChild($(id));
+  if (two)              { mv("statbar", "slotTop2"); mv("modes", "slotTop2"); mv("feedback", "slotFb2"); mv("tableBox", "slotTable2"); }
+  else if (mode === 3) { mv("modes", "slotBottom"); mv("statbar", "slotBottom"); mv("feedback", "slotFb"); mv("tableBox", "slotTable"); }
+  else                 { mv("statbar", "slotTop");  mv("modes", "slotTop");  mv("feedback", "slotFb");  mv("tableBox", "slotTable"); }
+  document.querySelectorAll("#layoutSw button").forEach(b => b.classList.toggle("on", Number(b.dataset.l) === mode));
+  updateAnswerHint();
+}
+function updateAnswerHint() { $("answerHint").classList.toggle("hidden", answered); }
+document.querySelectorAll("#layoutSw button").forEach(b => b.addEventListener("click", () => {
+  settings.layout = Number(b.dataset.l); persist(); applyLayout();
+  if (answered && document.body.classList.contains("two")) showTable();
+  if (!COARSE && !$("tab-practice").classList.contains("hidden") && !answered) input.focus({ preventScroll: true });
+}));
+window.addEventListener("resize", () => { if (!settings.layout) applyLayout(); });
+
+/* ---------- tryb offline dla wersji www (PWA) — tylko gdy strona jest serwowana przez http(s) ---------- */
+if (/^https?:$/.test(location.protocol) && "serviceWorker" in navigator) {
+  fetch("manifest.webmanifest", { method: "HEAD" }).then(r => {
+    if (!r.ok) return;
+    const l = document.createElement("link"); l.rel = "manifest"; l.href = "manifest.webmanifest"; document.head.appendChild(l);
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }).catch(() => {});
+}
+
+/* ---------- wersja ---------- */
+const APP_VERSION = "0.6.0", APP_DATE = "2026-12-06";
+$("appVer").textContent = APP_VERSION;
+$("appDate").textContent = APP_DATE;
+
+/* ---------- start ---------- */
+persist();
+applyLayout();
+buildKeys();
+buildVerbSel();
+renderPersonBtn();
+renderTenseBtn();
+renderStats();
+nextQuestion({ noFocus: COARSE });
+</script>
+</body>
+</html>
