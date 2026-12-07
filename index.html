@@ -238,6 +238,21 @@
   .hintline span { color: var(--muted); font-size: 13px; margin-left: 4px; }
   #hintBtn:disabled { opacity: .4; }
   body.compact .hintline { margin-top: 6px; padding: 5px 9px; }
+  /* duży przycisk pod klawiaturą znaków: Sprawdź → Dalej (łatwo dosięgnąć kciukiem) */
+  .bignext {
+    display: block; width: 100%; margin-top: 8px; padding: 12px; font-size: 17px; font-weight: 700; border-radius: 12px;
+    background: var(--key); color: var(--ink); border: 2px solid var(--tf, var(--accent)); touch-action: manipulation;
+  }
+  .bignext.go { background: var(--tf, var(--accent)); color: #fff; }
+  body.two .bignext { display: none; }
+  /* przełącznik rodzaju — w siatce ustawień obok „Czasowniki” */
+  .gseg { display: flex; gap: 3px; min-height: 42px; padding: 3px; border: 2px solid var(--line); border-radius: 10px; background: var(--key);
+          text-transform: none; letter-spacing: 0; }
+  .gseg button { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border: none; background: transparent;
+                 padding: 4px 6px; border-radius: 7px; font-size: 14.5px; font-weight: 600; color: var(--muted); }
+  .gseg button.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.14); }
+  body.compact .gseg { min-height: 38px; }
+  body.compact .gseg button { font-size: 14px; }
   .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 60; display: flex; align-items: center; justify-content: center; padding: 20px; }
   .modal { background: var(--card); color: var(--ink); border-radius: 14px; padding: 18px; max-width: 380px; width: 100%; box-shadow: 0 20px 50px rgba(0,0,0,.3); }
   .modal p { margin: 0 0 6px; font-size: 16px; }
@@ -498,9 +513,12 @@
     <div class="statbar" id="statbar"></div>
 
     <div class="modes" id="modes">
-      <label class="mode wide"><span>Czasowniki</span>
+      <label class="mode"><span>Czasowniki</span>
         <select id="verbSel"></select>
       </label>
+      <div class="mode"><span>Rodzaj</span>
+        <div class="gseg" id="genderSw"><button type="button" data-g="m">♂ męski</button><button type="button" data-g="f">♀ żeński</button></div>
+      </div>
       <div class="mode"><span>Osoby</span>
         <div class="ms" id="personMs">
           <button type="button" class="ms-btn" id="personBtn" aria-haspopup="true" aria-expanded="false"></button>
@@ -535,6 +553,7 @@
       <div class="hintline hidden" id="hintLine"></div>
 
       <div class="keys" id="keys"></div>
+      <button type="button" class="bignext" id="bigBtn">Sprawdź ✓</button>
       <p class="hint desk">Skróty: cyfry 1–0 wstawiają znaki z przycisków · Enter = sprawdź / dalej · Enter na pustym polu lub Esc = nie wiem · ? = podpowiedź</p>
 
       <div id="slotFb"><div class="feedback" id="feedback"></div></div>
@@ -960,7 +979,7 @@ function figure(cx, female, outline, opacity) {
 }
 /* 1. osoba = mówiący (dymek), 2. osoba = adresat (strzałka), 3. osoba = ktoś inny (kontur) */
 function personIcon(p, fem) {
-  const plural = p >= 3, person = p % 3, outline = person === 2, female = fem && person === 2;
+  const plural = p >= 3, person = p % 3, outline = person === 2, female = !!fem;
   let g = "";
   if (plural) g += figure(12, female, outline, .5) + figure(40, female, outline, .5);
   g += figure(26, female, outline, 1);
@@ -1132,10 +1151,10 @@ function ruleNote(v) {
 }
 
 /* PC: formy dla danego czasownika posiłkowego */
-// W ćwiczeniu zawsze mówi mężczyzna, a liczba mnoga to męska grupa: je suis allé, nous sommes allés, vous êtes allés.
-function pcForms(v, aux, p) {
+// Rodzaj męski: je suis allé, nous sommes allés. Żeński: je suis allée, nous sommes allées, elles sont allées.
+function pcForms(v, aux, p, fem) {
   const a = AUX[aux][p];
-  const f = a + " " + v.pp + (aux === "être" && p >= 3 ? "s" : "");
+  const f = a + " " + v.pp + (aux === "être" ? (fem ? "e" : "") + (p >= 3 ? "s" : "") : "");
   return { accepted: [f], shown: f };
 }
 // wszystkie warianty uzgodnienia z être (do rozpoznania odpowiedzi w formie żeńskiej / pojedynczej)
@@ -1207,8 +1226,9 @@ function check(v, tense, p, fem, input) {
     // dobra forma, zła zgoda rodzaju/liczby
     if (v.aux === "être" || v.aux2 === "être") {
       if (pcAgreeVariants(v, p).some(x => deaccent(x) === deaccent(u)))
-        return { status: "agree", note: "Z être imiesłów uzgadnia się z podmiotem. W tym ćwiczeniu zawsze mówi mężczyzna, a liczba mnoga to męska grupa: " +
-          (p >= 3 ? "dodaj -s, bez -e." : "bez -e i bez -s.") };
+        return { status: "agree", note: "Z être imiesłów uzgadnia się z podmiotem. " + (fem
+          ? "Włączony jest rodzaj żeński: " + (p >= 3 ? "dodaj -es." : "dodaj -e.")
+          : "Włączony jest rodzaj męski: " + (p >= 3 ? "dodaj -s, bez -e." : "bez -e i bez -s.")) };
     }
     // zły czasownik posiłkowy
     const other = v.aux === "avoir" ? "être" : "avoir";
@@ -1378,9 +1398,10 @@ function nextQuestion(opts) {
   $("hintLine").classList.add("hidden");
   $("hintLine").innerHTML = "";
   hintUsed = false;
+  updateBigBtn();
   $("checkBtn").disabled = false;
   updateAnswerHint();
-  input.readOnly = false;
+
   input.value = "";
   input.className = "";
   if (!it) {
@@ -1397,14 +1418,14 @@ function nextQuestion(opts) {
     return;
   }
   const v = VERB_BY_INF[it.inf];
-  const fem = false;   // zawsze rodzaj męski (il / ils)
+  const fem = settings.gender === "f";   // przełącznik „Rodzaj”: męski (il, ils) albo żeński (elle, elles)
   current = { v, tense: it.t, p: it.p, fem, key: it.key };
   lastKey = it.key;
   const T = TENSE_BY_ID[it.t];
   $("quiz").className = "card t-" + it.t;
   $("answerCard").className = "card side t-" + it.t;
   $("tiles").classList.remove("hidden");
-  const pl = fem ? PRON_PL_F[it.p] : PRON_PL[it.p];
+  const pl = (fem && PRON_PL_F[it.p]) || PRON_PL[it.p];
   const plural = it.p >= 3;
   $("tenseTile").innerHTML = tenseIcon(it.t) +
     '<div><div class="lbl">czas</div><div class="big">' + esc(T.big) + '</div><div class="small">' + esc(T.sub) + "</div></div>";
@@ -1430,10 +1451,12 @@ function finish(res, userText) {
   const ans = answerFor(v, tense, p, fem);
   const good = res.status === "ok";
   answered = true;
-  input.readOnly = true;
+  // Nie ustawiamy readOnly — Android chowa wtedy klawiaturę. Pole zostaje aktywne (edycję blokuje beforeinput),
+  // więc kolejny Enter na klawiaturze telefonu od razu przechodzi dalej.
   $("checkBtn").disabled = true;
   $("dunnoBtn").classList.add("hidden");
   $("hintBtn").classList.add("hidden");
+  updateBigBtn();
   $("nextBtn").classList.remove("hidden");
   $("tableBtn").classList.remove("hidden");
 
@@ -1513,7 +1536,7 @@ function doDunno() {
 function conjRows(v, tense, curP, curFem) {
   let rows = "";
   for (let q = 0; q < 6; q++) {
-    const f = (q === curP) ? curFem : false;
+    const f = curFem;
     const a = answerFor(v, tense, q, f);
     rows += '<tr class="' + (q === curP ? "cur" : "") + '"><td>' + esc(fullForm(q, f, tense, a.shown)) +
       '</td><td class="pl">' + PERSON_PL[q] + "</td></tr>";
@@ -1576,11 +1599,15 @@ $("verbSel").addEventListener("change", e => {
   buildVerbSel(); persist(); renderStats(); nextQuestion({ noFocus: COARSE });
 });
 /* ---------- osoby: rozwijana lista z checkboxami ---------- */
-const PERS = [
+const PERS_M = [
   { fr: "je", pl: "ja" }, { fr: "tu", pl: "ty" }, { fr: "il", pl: "on" },
   { fr: "nous", pl: "my" }, { fr: "vous", pl: "wy" }, { fr: "ils", pl: "oni" }
 ];
-const PERS_SHORT = ["je", "tu", "il", "nous", "vous", "ils"];
+const PERS_F = [
+  { fr: "je", pl: "ja" }, { fr: "tu", pl: "ty" }, { fr: "elle", pl: "ona" },
+  { fr: "nous", pl: "my" }, { fr: "vous", pl: "wy" }, { fr: "elles", pl: "one" }
+];
+let PERS = PERS_M, PERS_SHORT = PERS_M.map(x => x.fr);
 function renderPersonBtn() {
   const sel = activePersons();
   let label;
@@ -1596,7 +1623,7 @@ function renderPersonBtn() {
 function renderPersonPop() {
   const sel = activePersons();
   const row = p => '<label class="ms-row"><input type="checkbox" value="' + p + '"' + (sel.includes(p) ? " checked" : "") + ">" +
-    '<span class="pic">' + personIcon(p, false) + '</span><span class="txt"><b>' + esc(PERS[p].fr) + "</b><small>" +
+    '<span class="pic">' + personIcon(p, settings.gender === "f") + '</span><span class="txt"><b>' + esc(PERS[p].fr) + "</b><small>" +
     esc(PERS[p].pl + " · " + PERSON_PL[p]) + "</small></span></label>";
   $("personPop").innerHTML =
     '<div class="ms-sep">liczba pojedyncza</div>' + [0, 1, 2].map(row).join("") +
@@ -1771,7 +1798,7 @@ function visibleVerbs() {
 function conjBlock(v) {
   return '<div class="conjgrid">' + TENSES.map(t =>
     '<div class="cg t-' + t.id + '"><div class="cg-h">' + esc(t.fr) + '</div>' +
-    [0, 1, 2, 3, 4, 5].map(q => "<div>" + esc(fullForm(q, false, t.id, answerFor(v, t.id, q, false).shown)) + "</div>").join("") +
+    [0, 1, 2, 3, 4, 5].map(q => { const f = settings.gender === "f"; return "<div>" + esc(fullForm(q, f, t.id, answerFor(v, t.id, q, f).shown)) + "</div>"; }).join("") +
     "</div>").join("") + "</div>";
 }
 function renderEditor() {
@@ -1893,6 +1920,7 @@ input.addEventListener("keydown", ev => {
   }
 });
 input.addEventListener("input", () => input.classList.remove("ok", "bad", "warn"));
+input.addEventListener("beforeinput", ev => { if (answered) ev.preventDefault(); });
 document.addEventListener("keydown", ev => {
   if (ev.key === "Escape" && !$("tensePop").classList.contains("hidden")) { openTensePop(false); return; }
   if (ev.key === "Escape" && !$("personPop").classList.contains("hidden")) { openPersonPop(false); return; }
@@ -1924,7 +1952,7 @@ const LEARN = {
       endRow("être", ["suis", "es", "est", "sommes", "êtes", "sont"])
     ]),
     ex: "j'ai parlé · nous avons fini · elle est partie · ils sont venus",
-    exc: "Z <b>être</b>: czasowniki ruchu i zmiany stanu (aller, venir, arriver, partir, entrer, sortir, monter, descendre, tomber, rester, naître, mourir, devenir, revenir, rentrer, retourner) i wszystkie zwrotne. Wtedy imiesłów <b>uzgadnia się z podmiotem</b> jak przymiotnik: rodzaj żeński <b>+e</b>, liczba mnoga <b>+s</b>, żeńska mnoga <b>+es</b>. Pełny przykład: <i>Hier, Marie est allé<b>e</b> au cinéma avec ses amies — elles sont rentré<b>es</b> à minuit.</i> W ćwiczeniu zawsze mówi mężczyzna, a liczba mnoga to męska grupa: je suis allé, nous sommes allé<b>s</b>, vous êtes allé<b>s</b>."
+    exc: "Z <b>être</b>: czasowniki ruchu i zmiany stanu (aller, venir, arriver, partir, entrer, sortir, monter, descendre, tomber, rester, naître, mourir, devenir, revenir, rentrer, retourner) i wszystkie zwrotne. Wtedy imiesłów <b>uzgadnia się z podmiotem</b> jak przymiotnik: rodzaj żeński <b>+e</b>, liczba mnoga <b>+s</b>, żeńska mnoga <b>+es</b>. Pełny przykład: <i>Hier, Marie est allé<b>e</b> au cinéma avec ses amies — elles sont rentré<b>es</b> à minuit.</i> Domyślnie w ćwiczeniu mówi mężczyzna, a liczba mnoga to męska grupa (je suis allé, nous sommes allé<b>s</b>). Przełącznikiem <b>Rodzaj → ♀ żeński</b> ćwiczysz formy żeńskie: je suis allé<b>e</b>, nous sommes allé<b>es</b>, elle est allé<b>e</b>. Rodzaj zmienia tylko passé composé z être — w pozostałych czasach formy są takie same."
   },
   imp: {
     how: "Weź formę <b>nous</b> z présent, odetnij <b>-ons</b> i dodaj końcówki:",
@@ -2061,8 +2089,47 @@ function doHint() {
 }
 $("hintBtn").addEventListener("click", doHint);
 
+/* ---------- duży przycisk pod klawiaturą znaków: przed odpowiedzią „Sprawdź”, po niej „Dalej” ---------- */
+function updateBigBtn() {
+  const b = $("bigBtn");
+  b.textContent = answered ? "Dalej →" : "Sprawdź ✓";
+  b.classList.toggle("go", answered);
+}
+// nie zabieraj fokusu z pola — klawiatura telefonu zostaje na ekranie
+$("bigBtn").addEventListener("pointerdown", ev => ev.preventDefault());
+$("bigBtn").addEventListener("mousedown", ev => ev.preventDefault());
+$("bigBtn").addEventListener("click", () => {
+  if (answered) nextQuestion();
+  else if (!input.value.trim()) doDunno();
+  else doCheck();
+});
+
+/* ---------- rodzaj: męski (domyślnie) albo żeński ---------- */
+if (settings.gender !== "f") settings.gender = "m";
+function applyGender() {
+  const f = settings.gender === "f";
+  PERS = f ? PERS_F : PERS_M;
+  PERS_SHORT = PERS.map(x => x.fr);
+  document.querySelectorAll("#genderSw button").forEach(b => b.classList.toggle("on", b.dataset.g === settings.gender));
+  $("genderSw").title = (f ? "Rodzaj żeński: elle, elles · je suis allée, nous sommes allées"
+                           : "Rodzaj męski: il, ils · je suis allé, nous sommes allés") + " (zmienia tylko passé composé z être)";
+  renderPersonBtn();
+}
+document.querySelectorAll("#genderSw button").forEach(b => b.addEventListener("click", () => {
+  if (settings.gender === b.dataset.g) return;
+  settings.gender = b.dataset.g;
+  persist(); applyGender();
+  $("learnBox").dataset.done = "";                 // przerysuj ściągę przy następnym otwarciu
+  if (current && !answered) {
+    // to samo pytanie, tylko w nowym rodzaju
+    const it = { inf: current.v.inf, t: current.tense, p: current.p, key: current.key };
+    const orig = pickItem; pickItem = () => it; nextQuestion({ noFocus: COARSE }); pickItem = orig;
+  } else nextQuestion({ noFocus: COARSE });
+}));
+applyGender();
+
 /* ---------- wersja ---------- */
-const APP_VERSION = "0.8.0", APP_DATE = "2026-12-07";
+const APP_VERSION = "0.8.5", APP_DATE = "2026-12-07";
 $("appVer").textContent = APP_VERSION;
 $("appDate").textContent = APP_DATE;
 
