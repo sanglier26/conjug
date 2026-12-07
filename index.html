@@ -638,9 +638,9 @@
   <footer class="appfoot" id="appfoot">
     <div>Wersja <b id="appVer"></b>, <span id="appDate"></span></div>
     <div class="links">
-      <a href="https://github.com/sanglier26/conjug" target="_blank" rel="noopener">Projekt na GitHubie</a>
+      <a href="https://github.com/sanglier26/conjug" target="_blank" rel="noopener">Projekt na GitHub</a>
       <span aria-hidden="true">·</span>
-      <a href="https://github.com/sanglier26/conjug/releases" target="_blank" rel="noopener">Nowe wydania i aplikacja na Androida (APK)</a>
+      <a href="https://github.com/sanglier26/conjug/releases" target="_blank" rel="noopener">Aplikacja na Androida (APK)</a>
     </div>
   </footer>
 </div>
@@ -1518,7 +1518,9 @@ function finish(res, userText) {
   fb.innerHTML = html;
   if (!good || document.body.classList.contains("two")) showTable();
   updateAnswerHint();
-  input.focus({ preventScroll: true });
+  // Na telefonie chowamy klawiaturę, żeby było widać ocenę — dalej przechodzi się dużym przyciskiem „Dalej →”.
+  // Na komputerze kursor zostaje w polu, więc Enter od razu przechodzi do następnego pytania.
+  if (COARSE) input.blur(); else input.focus({ preventScroll: true });
 }
 
 function doCheck() {
@@ -1905,6 +1907,7 @@ $("resetBtn").addEventListener("click", async () => {
 input.addEventListener("keydown", ev => {
   if (ev.key === "Enter") {
     ev.preventDefault();
+    ev.stopPropagation();   // ten sam Enter nie może dotrzeć do obsługi całej strony (po schowaniu klawiatury przeskoczyłby pytanie)
     if (answered) nextQuestion();
     else if (!input.value.trim()) doDunno();   // puste pole + Enter = „Nie wiem”
     else doCheck();
@@ -2129,7 +2132,7 @@ document.querySelectorAll("#genderSw button").forEach(b => b.addEventListener("c
 applyGender();
 
 /* ---------- wersja ---------- */
-const APP_VERSION = "0.8.5", APP_DATE = "2026-12-07";
+const APP_VERSION = "0.9.0", APP_DATE = "2026-12-07";
 $("appVer").textContent = APP_VERSION;
 $("appDate").textContent = APP_DATE;
 
