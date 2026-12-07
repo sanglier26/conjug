@@ -1132,18 +1132,16 @@ function ruleNote(v) {
 }
 
 /* PC: formy dla danego czasownika posiłkowego */
-function pcForms(v, aux, p, fem) {
-  const a = AUX[aux][p], pp = v.pp;
-  if (aux === "avoir") return { accepted: [a + " " + pp], shown: a + " " + pp };
-  switch (p) {
-    case 0: case 1: return { accepted: [a + " " + pp, a + " " + pp + "e"], shown: a + " " + pp + "(e)" };
-    case 2: return fem ? { accepted: [a + " " + pp + "e"], shown: a + " " + pp + "e" }
-                       : { accepted: [a + " " + pp], shown: a + " " + pp };
-    case 3: return { accepted: [a + " " + pp + "s", a + " " + pp + "es"], shown: a + " " + pp + "(e)s" };
-    case 4: return { accepted: [pp, pp + "e", pp + "s", pp + "es"].map(x => a + " " + x), shown: a + " " + pp + "(e)(s)" };
-    case 5: return fem ? { accepted: [a + " " + pp + "es"], shown: a + " " + pp + "es" }
-                       : { accepted: [a + " " + pp + "s"], shown: a + " " + pp + "s" };
-  }
+// W ćwiczeniu zawsze mówi mężczyzna, a liczba mnoga to męska grupa: je suis allé, nous sommes allés, vous êtes allés.
+function pcForms(v, aux, p) {
+  const a = AUX[aux][p];
+  const f = a + " " + v.pp + (aux === "être" && p >= 3 ? "s" : "");
+  return { accepted: [f], shown: f };
+}
+// wszystkie warianty uzgodnienia z être (do rozpoznania odpowiedzi w formie żeńskiej / pojedynczej)
+function pcAgreeVariants(v, p) {
+  const a = AUX["être"][p];
+  return ["", "e", "s", "es"].map(x => a + " " + v.pp + x);
 }
 /*  Zwraca { accepted: [formy bez zaimka], shown, altShown? } */
 function answerFor(v, tense, p, fem) {
@@ -1208,10 +1206,9 @@ function check(v, tense, p, fem, input) {
   if (tense === "pc") {
     // dobra forma, zła zgoda rodzaju/liczby
     if (v.aux === "être" || v.aux2 === "être") {
-      const all = [0,1,2,3,4,5].flatMap(q => [true, false].flatMap(f => pcForms(v, "être", q, f).accepted));
-      const a = AUX["être"][p];
-      if (u.startsWith(a + " ") && all.some(x => deaccent(x) === deaccent(u)))
-        return { status: "agree", note: "Z être imiesłów uzgadnia się z podmiotem (rodzaj i liczba)." };
+      if (pcAgreeVariants(v, p).some(x => deaccent(x) === deaccent(u)))
+        return { status: "agree", note: "Z être imiesłów uzgadnia się z podmiotem. W tym ćwiczeniu zawsze mówi mężczyzna, a liczba mnoga to męska grupa: " +
+          (p >= 3 ? "dodaj -s, bez -e." : "bez -e i bez -s.") };
     }
     // zły czasownik posiłkowy
     const other = v.aux === "avoir" ? "être" : "avoir";
@@ -1400,7 +1397,7 @@ function nextQuestion(opts) {
     return;
   }
   const v = VERB_BY_INF[it.inf];
-  const fem = (it.p === 2 || it.p === 5) && Math.random() < 0.5;
+  const fem = false;   // zawsze rodzaj męski (il / ils)
   current = { v, tense: it.t, p: it.p, fem, key: it.key };
   lastKey = it.key;
   const T = TENSE_BY_ID[it.t];
@@ -1493,8 +1490,6 @@ function finish(res, userText) {
       : "Futur = bezokolicznik" + (v.inf.endsWith("re") ? " bez -e" : "") + " + -ai, -as, -a, -ons, -ez, -ont; conditionnel = ten sam temat + końcówki imparfait.") + "</div>";
   }
   if (v.cat === "exc") { const rn = ruleNote(v); if (rn) html += '<div class="note">' + esc(rn) + "</div>"; }
-  if (tense === "pc" && (v.aux === "être" && !res.usedAlt) && good && (p !== 2 && p !== 5))
-    html += '<div class="note">(e)/(s) — końcówka zależy od rodzaju i liczby osób.</div>';
   const fb = $("feedback");
   fb.className = "feedback show " + cls;
   fb.innerHTML = html;
@@ -1582,8 +1577,8 @@ $("verbSel").addEventListener("change", e => {
 });
 /* ---------- osoby: rozwijana lista z checkboxami ---------- */
 const PERS = [
-  { fr: "je", pl: "ja" }, { fr: "tu", pl: "ty" }, { fr: "il / elle", pl: "on / ona" },
-  { fr: "nous", pl: "my" }, { fr: "vous", pl: "wy" }, { fr: "ils / elles", pl: "oni / one" }
+  { fr: "je", pl: "ja" }, { fr: "tu", pl: "ty" }, { fr: "il", pl: "on" },
+  { fr: "nous", pl: "my" }, { fr: "vous", pl: "wy" }, { fr: "ils", pl: "oni" }
 ];
 const PERS_SHORT = ["je", "tu", "il", "nous", "vous", "ils"];
 function renderPersonBtn() {
@@ -1799,7 +1794,7 @@ function renderEditor() {
   updateCount();
 }
 function updateCount() {
-  $("selCount").textContent = "zaznaczono: " + draft.size;
+  $("selCount").textContent = "zaznaczono: " + draft.size + (editingId && findSet(editingId) ? " · zapisuje się na bieżąco" : "");
   $("edMsg").classList.add("hidden");
 }
 $("filters").addEventListener("click", e => {
@@ -1816,10 +1811,22 @@ $("vlist").addEventListener("click", e => {
   }
   draft.has(inf) ? draft.delete(inf) : draft.add(inf);
   row.classList.toggle("on", draft.has(inf));
+  autosaveSet();
   if (filter === "sel" && !draft.has(inf)) renderEditor(); else updateCount();
 });
-$("selVisible").addEventListener("click", () => { visibleVerbs().forEach(v => draft.add(v.inf)); renderEditor(); });
-$("unselVisible").addEventListener("click", () => { visibleVerbs().forEach(v => draft.delete(v.inf)); renderEditor(); });
+// Edytowany (już zapisany) zestaw zapisuje się od razu przy każdej zmianie — ćwiczenie od razu bierze nową listę.
+function autosaveSet() {
+  const s = editingId && findSet(editingId);
+  if (!s) return;
+  s.verbs = VERBS.map(v => v.inf).filter(i => draft.has(i));
+  save(); buildVerbSel(); renderSetList();
+  if (settings.verbSet === "set:" + s.id) {
+    renderStats();
+    if (current && !answered && !s.verbs.includes(current.v.inf)) nextQuestion({ noFocus: true });
+  }
+}
+$("selVisible").addEventListener("click", () => { visibleVerbs().forEach(v => draft.add(v.inf)); autosaveSet(); renderEditor(); });
+$("unselVisible").addEventListener("click", () => { visibleVerbs().forEach(v => draft.delete(v.inf)); autosaveSet(); renderEditor(); });
 
 function edError(msg) { const m = $("edMsg"); m.textContent = msg; m.classList.remove("hidden"); }
 $("saveSet").addEventListener("click", () => {
@@ -1917,7 +1924,7 @@ const LEARN = {
       endRow("être", ["suis", "es", "est", "sommes", "êtes", "sont"])
     ]),
     ex: "j'ai parlé · nous avons fini · elle est partie · ils sont venus",
-    exc: "Z <b>être</b>: czasowniki ruchu i zmiany stanu (aller, venir, arriver, partir, entrer, sortir, monter, descendre, tomber, rester, naître, mourir, devenir, revenir, rentrer, retourner) i wszystkie zwrotne. Wtedy imiesłów <b>uzgadnia się z podmiotem</b>: elle est allé<b>e</b>, ils sont parti<b>s</b>, elles sont venu<b>es</b>."
+    exc: "Z <b>être</b>: czasowniki ruchu i zmiany stanu (aller, venir, arriver, partir, entrer, sortir, monter, descendre, tomber, rester, naître, mourir, devenir, revenir, rentrer, retourner) i wszystkie zwrotne. Wtedy imiesłów <b>uzgadnia się z podmiotem</b> jak przymiotnik: rodzaj żeński <b>+e</b>, liczba mnoga <b>+s</b>, żeńska mnoga <b>+es</b>. Pełny przykład: <i>Hier, Marie est allé<b>e</b> au cinéma avec ses amies — elles sont rentré<b>es</b> à minuit.</i> W ćwiczeniu zawsze mówi mężczyzna, a liczba mnoga to męska grupa: je suis allé, nous sommes allé<b>s</b>, vous êtes allé<b>s</b>."
   },
   imp: {
     how: "Weź formę <b>nous</b> z présent, odetnij <b>-ons</b> i dodaj końcówki:",
@@ -2055,7 +2062,7 @@ function doHint() {
 $("hintBtn").addEventListener("click", doHint);
 
 /* ---------- wersja ---------- */
-const APP_VERSION = "0.7.0", APP_DATE = "2026-12-06";
+const APP_VERSION = "0.8.0", APP_DATE = "2026-12-07";
 $("appVer").textContent = APP_VERSION;
 $("appDate").textContent = APP_DATE;
 
