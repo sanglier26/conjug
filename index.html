@@ -253,6 +253,49 @@
   .gseg button.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.14); }
   body.compact .gseg { min-height: 38px; }
   body.compact .gseg button { font-size: 14px; }
+  /* pasek postępu sesji */
+  .sessbar { margin: -4px 0 12px; }
+  .sb-top { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--muted); margin-bottom: 6px; flex-wrap: wrap; }
+  .sb-label b { color: var(--ink); font-size: 15px; }
+  .sb-counts span { font-weight: 700; margin-right: 4px; }
+  .c-ok { color: var(--ok); } .c-bad { color: var(--bad); } .c-skip { color: var(--muted); }
+  #sessLen { font: inherit; font-size: 12.5px; padding: 3px 6px; border-radius: 7px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+  #newSessBtn { padding: 2px 9px; font-size: 15px; }
+  .pbar { display: flex; height: 10px; border-radius: 6px; overflow: hidden; background: var(--key); }
+  .pbar i { display: block; height: 100%; transition: width .3s; }
+  .pbar .pb-gap { flex: 1; }
+  .pb-ok { background: var(--ok); } .pb-bad { background: var(--bad); } .pb-fixed { background: #e8930c; }
+  .pb-skip { background: repeating-linear-gradient(45deg, var(--line), var(--line) 3px, transparent 3px, transparent 6px); }
+  body.compact .sessbar { margin-bottom: 8px; }
+  body.compact .sb-top { margin-bottom: 4px; font-size: 12.5px; }
+  .note.again { color: var(--muted); font-style: italic; }
+  /* koniec sesji */
+  #quiz.done > :not(.sessbar):not(.summary) { display: none !important; }
+  .summary:empty { display: none; }
+  .sum-h { font-size: 24px; font-weight: 800; margin: 6px 0 8px; }
+  .sum-big { font-size: 30px; font-weight: 800; color: var(--ok); }
+  .sum-big span { font-size: 15px; font-weight: 500; color: var(--muted); }
+  .sum-stats { padding-left: 18px; margin: 10px 0; font-size: 15px; }
+  .sum-sub { font-weight: 700; margin: 12px 0 6px; }
+  .sum-list { list-style: none; padding: 0; margin: 0; max-height: 40vh; overflow: auto; }
+  .sum-list li { display: flex; align-items: baseline; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--line); }
+  .sum-list li span:last-child { color: var(--muted); font-size: 13px; }
+  .sum-list li.bd b { color: var(--bad); } .sum-list li.fx b { color: #c77700; }
+  .tdot { width: 9px; height: 9px; border-radius: 3px; flex-shrink: 0; align-self: center; }
+  .sum-btn { width: 100%; margin-top: 14px; padding: 13px; font-size: 17px; }
+  /* statystyki: pokrycie, pominięte */
+  .st-h { font-size: 15px; margin: 20px 0 8px; }
+  .covgrid { display: grid; gap: 8px; }
+  .cov { background: var(--key); border-radius: 10px; padding: 9px 11px; }
+  .cov-n { font-size: 13px; color: var(--muted); }
+  .cov-v { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .cov .bar { height: 5px; background: var(--card); border-radius: 3px; margin-top: 6px; overflow: hidden; }
+  .cov .bar i { display: block; height: 100%; }
+  ul.excl { list-style: none; padding: 0; margin: 0 0 8px; max-height: 40vh; overflow: auto; }
+  ul.excl li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 14.5px; }
+  ul.excl button { font-size: 13px; padding: 4px 9px; flex-shrink: 0; }
+  .toast-act { margin-left: 10px; background: transparent; color: inherit; border: 1px solid currentColor; padding: 3px 10px; font-weight: 700; border-radius: 8px; }
+  .toast { pointer-events: auto; }
   .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 60; display: flex; align-items: center; justify-content: center; padding: 20px; }
   .modal { background: var(--card); color: var(--ink); border-radius: 14px; padding: 18px; max-width: 380px; width: 100%; box-shadow: 0 20px 50px rgba(0,0,0,.3); }
   .modal p { margin: 0 0 6px; font-size: 16px; }
@@ -325,10 +368,26 @@
   .gico.g-g1 { color: var(--t-pres); } .gico.g-g2 { color: var(--t-pc); } .gico.g-g3 { color: var(--t-cond); } .gico.g-exc { color: var(--t-imp); }
 
   /* tryb kompaktowy: od góry od razu zadanie; ustawienia, sesja, zakładki i nagłówek na dole */
-  body.compact .wrap { display: flex; flex-direction: column; padding-top: 10px; }
+  .wrap { display: flex; flex-direction: column; }
+  header { order: 3; margin: 16px 2px 0; }          /* tytuł i przełącznik widoku zawsze na dole */
+  .appfoot { order: 4; }
+  #slotBottom:not(:empty) { margin-top: 12px; }
+  body.compact .wrap { padding-top: 10px; }
+  .ck-i { display: none; }
+  body.compact #checkBtn { min-width: 0; width: 48px; padding: 0; font-size: 22px; font-weight: 800; }
+  body.compact .ck-t { display: none; }
+  body.compact .ck-i { display: inline; }
+  .actions button { white-space: nowrap; }
+  body.compact .actions { gap: 6px; margin-top: 10px; }
+  body.compact .actions button { font-size: 13.5px; padding: 6px 8px; }
+  @media (max-width: 480px) { .actions { gap: 6px; } .actions button { font-size: 13.5px; padding: 6px 8px; } }
+  @media (max-width: 375px) {
+    body .actions, body.compact .actions { gap: 5px; }
+    body .actions button, body.compact .actions button { font-size: 13px; padding: 6px 6px; }
+  }
   body.compact .wrap > section { order: 1; }
-  body.compact .tabs { order: 2; margin: 14px 0 0; }
-  body.compact header { order: 3; margin: 14px 2px 0; }
+  body.compact .tabs, body.one .tabs { order: 2; margin: 14px 0 0; }   /* widoki jednokolumnowe: zakładki na dole */
+  body.compact header { margin: 14px 2px 0; }
   body.compact #slotBottom { margin-top: 12px; }
   body.compact #slotBottom .modes { margin-bottom: 8px; }
   body.compact .meta, body.compact #trans, body.compact .hint.desk { display: none; }
@@ -493,8 +552,8 @@
   <header>
     <h1>Conjugaison <span>· odmiana czasowników</span></h1>
     <div class="layoutsw" id="layoutSw" title="Układ: jedna kolumna, kompakt (mało miejsca, np. przy klawiaturze telefonu) albo dwie kolumny (komputer)">
-      <button data-l="1" aria-label="jedna kolumna"><svg width="18" height="14" viewBox="0 0 18 14"><rect x="5" y="1" width="8" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>1 kol.</span></button>
       <button data-l="3" aria-label="jedna kolumna — kompakt"><svg width="18" height="14" viewBox="0 0 18 14"><rect x="5" y="1" width="8" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 4.5h4M7 7h4M7 9.5h4" stroke="currentColor" stroke-width="1.4"/></svg><span>Kompakt</span></button>
+      <button data-l="1" aria-label="jedna kolumna"><svg width="18" height="14" viewBox="0 0 18 14"><rect x="5" y="1" width="8" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>1 kol.</span></button>
       <button data-l="2" aria-label="dwie kolumny"><svg width="18" height="14" viewBox="0 0 18 14"><rect x="1" y="1" width="7" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="10" y="1" width="7" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>2 kol.</span></button>
     </div>
   </header>
@@ -531,10 +590,23 @@
           <div class="ms-pop hidden" id="tensePop"></div>
         </div>
       </div>
+      <div class="mode wide"><span>Długość sesji (liczba różnych zadań)</span>
+        <div class="gseg" id="lenSw"><button type="button" data-l="20">20</button><button type="button" data-l="50">50</button><button type="button" data-l="100">100</button><button type="button" data-l="all">cała pula</button></div>
+      </div>
     </div>
 
     </div>
     <main class="card" id="quiz">
+      <div class="sessbar" id="sessBar">
+        <div class="sb-top">
+          <span class="sb-label" id="sessLabel"></span>
+          <span class="sb-counts" id="sessCounts"></span>
+          <span class="spacer"></span>
+          <button type="button" id="newSessBtn" title="Zacznij nową sesję">↺</button>
+        </div>
+        <div class="pbar"><i class="pb-ok" id="pbOk"></i><i class="pb-skip" id="pbSkip"></i><span class="pb-gap"></span><i class="pb-fixed" id="pbFixed"></i><i class="pb-bad" id="pbBad"></i></div>
+      </div>
+      <div class="summary" id="summary"></div>
       <div class="meta">
         <span class="chip grp" id="groupChip"></span>
       </div>
@@ -548,7 +620,7 @@
       <div class="inrow">
         <label class="pron" id="pron" for="answer"></label>
         <input id="answer" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Twoja odpowiedź">
-        <button id="checkBtn" class="primary">Sprawdź</button>
+        <button id="checkBtn" class="primary" aria-label="Sprawdź"><span class="ck-t">Sprawdź</span><span class="ck-i">✓</span></button>
       </div>
       <div class="hintline hidden" id="hintLine"></div>
 
@@ -559,8 +631,9 @@
       <div id="slotFb"><div class="feedback" id="feedback"></div></div>
 
       <div class="actions">
-        <button id="dunnoBtn">Nie wiem</button>
+        <button id="dunnoBtn" title="Pokaż poprawną odpowiedź (forma wróci za kilka zadań)">🤷 Nie wiem</button>
         <button id="hintBtn">💡 Podpowiedź</button>
+        <button id="skipBtn" title="Ta jedna forma nie pojawi się więcej (przywrócisz ją w Statystykach)">🙈 Za łatwe</button>
         <button id="tableBtn" class="hidden">Pokaż całą odmianę</button>
         <span class="spacer"></span>
         <button id="nextBtn" class="primary hidden">Dalej →</button>
@@ -629,8 +702,14 @@
       <h2>Skuteczność w poszczególnych czasach (łącznie)</h2>
       <div class="tstats" id="tstats"></div>
       <div class="weak" id="weak"></div>
+      <h2 class="st-h">Pokrycie</h2>
+      <div class="covgrid" id="coverage"></div>
+      <h2 class="st-h">Pominięte formy (za łatwe)</h2>
+      <div id="exclBox"></div>
+      <h2 class="st-h">Zacznij od nowa</h2>
+      <p class="muted">Usuwa statystyki, rekord, listę do powtórki, historię przećwiczonych form i pominięte formy. Twoje zestawy czasowników i ustawienia zostają.</p>
       <div class="actions">
-        <button id="resetBtn">Wyzeruj statystyki</button>
+        <button id="resetBtn" class="danger">Wyzeruj postępy (zestawy zostają)</button>
       </div>
     </div>
   </section>
@@ -1300,24 +1379,119 @@ const activeTenses = () => settings.tenses;
 const activePersons = () => settings.persons;
 function persist() { store.settings = settings; save(); }
 
-/* ---------- losowanie (częściej to, co sprawia trudność) ---------- */
-let current = null, lastKey = null, answered = false;
+/* ---------- sesja: przetasowana talia zadań ----------
+   • każde zadanie z puli (czasowniki × czasy × osoby, bez wykluczonych) pada w sesji dokładnie raz;
+   • gdy pula > długość sesji: najpierw powtórki z poprzednich sesji, potem formy niewidziane / najdawniej widziane,
+     z limitem na jeden czasownik (różnorodność) — kolejne sesje stopniowo pokrywają całą pulę;
+   • kolejność: ten sam czasownik nie pada dwa razy w ciągu trzech zadań (gdy się da);
+   • błąd: forma wraca po 4–6 zadaniach; jeśli znowu źle — na końcu sesji (maks. 3 powtórki). */
+let current = null, answered = false;
 const session = { ok: 0, all: 0, streak: 0 };
-
-function pickItem() {
-  let pool = [];
+const SESSION_LENS = [20, 50, 100, "all"];
+if (!SESSION_LENS.includes(settings.sessionLen)) settings.sessionLen = 50;
+store.seen = store.seen || {};          // klucz → numer odpowiedzi, przy której forma była ostatnio zadana
+store.tick = store.tick || 0;
+store.excl = store.excl || {};          // wykluczone pojedyncze zadania: "inf|czas|osoba"
+store.exclVT = store.exclVT || {};      // wykluczony cały czasownik w danym czasie: "inf|czas"
+if (!store.v10) {                       // migracja: stare „wagi trudności” → lista do powtórki (maks. 2 poprawne sesje)
+  for (const k in store.err) store.err[k] = Math.min(2, store.err[k]);
+  store.v10 = true;
+}
+const verbOf = k => k.slice(0, k.indexOf("|"));
+const vtOf = k => k.slice(0, k.lastIndexOf("|"));
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function spreadVerbs(keys) {
+  const out = [], rem = keys.slice();
+  while (rem.length) {
+    const recent = out.slice(-2).map(verbOf);
+    let i = rem.findIndex(k => !recent.includes(verbOf(k)));
+    if (i < 0) i = 0;
+    out.push(rem.splice(i, 1)[0]);
+  }
+  return out;
+}
+function sessionSig() {
+  return [activeVerbs().slice().sort().join(","), activeTenses().join(","), activePersons().join(","), settings.sessionLen].join(";");
+}
+function activePool() {
+  const pool = [];
   for (const inf of activeVerbs())
-    for (const t of activeTenses())
+    for (const t of activeTenses()) {
+      if (store.exclVT[inf + "|" + t]) continue;
       for (const p of activePersons()) {
-        const key = inf + "|" + t + "|" + p;
-        const e = Math.min(store.err[key] || 0, 6);
-        pool.push({ inf, t, p, key, w: 1 + e * 3 });
+        const k = inf + "|" + t + "|" + p;
+        if (!store.excl[k]) pool.push(k);
       }
-  if (!pool.length) return null;
-  if (pool.length > 1) pool = pool.filter(x => x.key !== lastKey);
-  let r = Math.random() * pool.reduce((s, x) => s + x.w, 0);
-  for (const x of pool) { r -= x.w; if (r <= 0) return x; }
-  return pool[pool.length - 1];
+    }
+  return pool;
+}
+function buildSession() {
+  const pool = activePool();
+  const L = settings.sessionLen === "all" ? pool.length : Math.min(pool.length, settings.sessionLen);
+  let chosen;
+  if (L >= pool.length) chosen = pool.slice();
+  else {
+    const ts = k => (k in store.seen ? store.seen[k] : -1);
+    const rev = pool.filter(k => store.err[k] > 0).sort((a, b) => ts(a) - ts(b)).slice(0, Math.min(10, Math.ceil(L * 0.2)));
+    const revSet = new Set(rev);
+    const rest = pool.filter(k => !revSet.has(k)).map(k => ({ k, s: ts(k), r: Math.random() })).sort((a, b) => a.s - b.s || a.r - b.r);
+    const cap = Math.max(1, Math.ceil(L / new Set(pool.map(verbOf)).size));
+    const perVerb = {};
+    rev.forEach(k => perVerb[verbOf(k)] = (perVerb[verbOf(k)] || 0) + 1);
+    chosen = rev.slice();
+    const leftovers = [];
+    for (const x of rest) {
+      if (chosen.length >= L) break;
+      const v = verbOf(x.k);
+      if ((perVerb[v] || 0) < cap) { chosen.push(x.k); perVerb[v] = (perVerb[v] || 0) + 1; } else leftovers.push(x.k);
+    }
+    for (const k of leftovers) { if (chosen.length >= L) break; chosen.push(k); }
+  }
+  store.session = { sig: sessionSig(), deck: spreadVerbs(shuffle(chosen)).map(k => ({ k })), pos: 0, res: {}, reps: {}, n: chosen.length };
+  save();
+}
+function S() {
+  if (!store.session || store.session.sig !== sessionSig()) buildSession();
+  return store.session;
+}
+const sessionDone = () => { const s = S(); return s.deck.length > 0 && s.pos >= s.deck.length; };
+// bieżące zadanie (bez przesuwania talii)
+function pickItem() {
+  const s = S();
+  const e = s.deck[s.pos];
+  if (!e) return null;
+  const [inf, t, p] = e.k.split("|");
+  return { inf, t, p: Number(p), key: e.k, rep: !!e.r };
+}
+// zapis odpowiedzi w sesji; przesuwa talię na następne zadanie
+function sessionRecord(key, good) {
+  const s = S(), e = s.deck[s.pos];
+  if (!e || e.k !== key) return;
+  store.seen[key] = ++store.tick;
+  if (!e.r) {
+    if (good) {
+      s.res[key] = "ok";
+      if (store.err[key] > 0) { store.err[key]--; if (!store.err[key]) delete store.err[key]; }
+    } else {
+      s.res[key] = "bad";
+      store.err[key] = 2;
+      s.reps[key] = 1;
+      const at = Math.min(s.deck.length, s.pos + 1 + 4 + Math.floor(Math.random() * 3));
+      s.deck.splice(at, 0, { k: key, r: 1 });
+    }
+  } else {
+    if (good) s.res[key] = "fixed";
+    else if ((s.reps[key] || 0) < 3) { s.reps[key] = (s.reps[key] || 0) + 1; s.deck.push({ k: key, r: 1 }); }
+  }
+  s.pos++;
+  save();
+}
+function sessionCounts() {
+  const s = S(), c = { ok: 0, bad: 0, fixed: 0, skip: 0 };
+  for (const v of Object.values(s.res)) c[v]++;
+  const mainDone = Object.keys(s.res).length;   // każde zadanie główne ma dokładnie jeden wynik (ok / bad / fixed / skip)
+  const repLeft = s.deck.slice(s.pos).filter(e => e.r).length;
+  return Object.assign(c, { n: s.n, mainDone, repLeft });
 }
 
 /* ---------- UI: wspólne ---------- */
@@ -1361,6 +1535,8 @@ function insertChar(ch) {
     else if (s > 0) input.setRangeText("", s - 1, s, "end");
   } else {
     input.setRangeText(ch, s, e, "end");
+    // setRangeText nie przewija pola — przy długiej odpowiedzi kursor znikałby za prawą krawędzią
+    if (input.selectionEnd >= input.value.length) input.scrollLeft = input.scrollWidth;
   }
   input.classList.remove("ok", "bad", "warn");
   input.focus();
@@ -1404,6 +1580,15 @@ function nextQuestion(opts) {
 
   input.value = "";
   input.className = "";
+  $("quiz").classList.remove("done");
+  $("summary").innerHTML = "";
+  renderProgress();
+  if (!it && sessionDone()) {
+    current = null;
+    $("quiz").className = "card done";
+    renderSummary();
+    return;
+  }
   if (!it) {
     current = null;
     $("verb").textContent = "—";
@@ -1419,8 +1604,8 @@ function nextQuestion(opts) {
   }
   const v = VERB_BY_INF[it.inf];
   const fem = settings.gender === "f";   // przełącznik „Rodzaj”: męski (il, ils) albo żeński (elle, elles)
-  current = { v, tense: it.t, p: it.p, fem, key: it.key };
-  lastKey = it.key;
+  current = { v, tense: it.t, p: it.p, fem, key: it.key, rep: it.rep };
+  $("skipBtn").classList.remove("hidden");
   const T = TENSE_BY_ID[it.t];
   $("quiz").className = "card t-" + it.t;
   $("answerCard").className = "card side t-" + it.t;
@@ -1463,21 +1648,12 @@ function finish(res, userText) {
   session.all++;
   store.tot[tense] = store.tot[tense] || [0, 0];
   store.tot[tense][1]++;
-  if (good && hintUsed) {
-    // dobrze, ale z podpowiedzią: liczy się jako poprawna, nie wydłuża serii i forma nadal wraca do powtórki
-    session.ok++;
-    store.tot[tense][0]++;
-    store.err[key] = Math.max(store.err[key] || 0, 1);
-  } else if (good) {
-    session.ok++; session.streak++;
-    store.tot[tense][0]++;
-    store.best = Math.max(store.best || 0, session.streak);
-    store.err[key] = Math.max(0, (store.err[key] || 0) - 1);
-    if (!store.err[key]) delete store.err[key];
-  } else {
-    session.streak = 0;
-    store.err[key] = (store.err[key] || 0) + 2;
-  }
+  if (good) { session.ok++; store.tot[tense][0]++; }
+  if (good && !hintUsed) { session.streak++; store.best = Math.max(store.best || 0, session.streak); }
+  else if (!good) session.streak = 0;
+  // sesja: dobrze bez podpowiedzi = zaliczone; błąd, „nie wiem” albo podpowiedź = forma wróci po kilku zadaniach
+  const known = good && !hintUsed;
+  sessionRecord(key, known);
   save();
   renderStats();
 
@@ -1513,6 +1689,8 @@ function finish(res, userText) {
       : "Futur = bezokolicznik" + (v.inf.endsWith("re") ? " bez -e" : "") + " + -ai, -as, -a, -ons, -ez, -ont; conditionnel = ten sam temat + końcówki imparfait.") + "</div>";
   }
   if (v.cat === "exc") { const rn = ruleNote(v); if (rn) html += '<div class="note">' + esc(rn) + "</div>"; }
+  if (!known) html += '<div class="note again">↻ ' + (!current.rep ? "Ta forma wróci za kilka zadań."
+    : (S().reps[key] || 0) >= 3 ? "Ta forma wróci w kolejnych sesjach." : "Ta forma wróci na końcu sesji.") + "</div>";
   const fb = $("feedback");
   fb.className = "feedback show " + cls;
   fb.innerHTML = html;
@@ -1560,11 +1738,14 @@ function renderStats() {
     const [inf, t, p] = k.split("|");
     return av.has(inf) && at.includes(t) && ap.includes(Number(p));
   }).length;
+  const pool = activePool(), seenPool = pool.filter(k => k in store.seen).length;
   $("statbar").innerHTML =
-    "<span>Sesja: <b>" + session.ok + "/" + session.all + "</b>" + (session.all ? " (" + pct(session.ok, session.all) + "%)" : "") + "</span>" +
     "<span>Seria: <b>" + session.streak + "</b></span>" +
     "<span>Rekord: <b>" + (store.best || 0) + "</b></span>" +
-    "<span>Do powtórki: <b>" + due + "</b></span>";
+    "<span>Do powtórki: <b>" + due + "</b></span>" +
+    "<span>Przećwiczone: <b>" + seenPool + "/" + pool.length + "</b></span>";
+  renderCoverage();
+  renderProgress();
 
   $("tstats").innerHTML = TENSES.map(t => {
     const [ok, all] = store.tot[t.id] || [0, 0];
@@ -1580,8 +1761,8 @@ function renderStats() {
   }
   const top = Object.entries(byVerb).sort((a, b) => b[1] - a[1]).slice(0, 8).map(x => x[0]);
   $("weak").innerHTML = top.length
-    ? "Najczęściej mylone: <b>" + top.map(esc).join("</b>, <b>") + "</b> — pojawiają się częściej, dopóki ich nie opanujesz."
-    : "Błędne odpowiedzi będą wracać częściej, dopóki ich nie opanujesz.";
+    ? "Najczęściej mylone: <b>" + top.map(esc).join("</b>, <b>") + "</b> — pomylone formy wracają w kolejnych sesjach, aż odpowiesz na nie poprawnie dwa razy."
+    : "Pomylone formy wracają w kolejnych sesjach, aż odpowiesz na nie poprawnie dwa razy.";
 }
 
 /* ---------- lista czasowników (zestawy gotowe + własne) ---------- */
@@ -1899,10 +2080,11 @@ $("dunnoBtn").addEventListener("click", doDunno);
 $("nextBtn").addEventListener("click", nextQuestion);
 $("tableBtn").addEventListener("click", showTable);
 $("resetBtn").addEventListener("click", async () => {
-  if (!(await askConfirm("Wyzerować wszystkie statystyki i listę do powtórki? Zestawy czasowników zostaną.", "Wyzeruj"))) return;
-  store.err = {}; store.tot = {}; store.best = 0;
+  if (!(await askConfirm("Wyzerować postępy? Zostaną usunięte: statystyki i rekord, lista do powtórki, historia przećwiczonych form, pominięte formy i bieżąca sesja. Twoje zestawy czasowników i ustawienia zostają.", "Wyzeruj postępy"))) return;
+  store.err = {}; store.tot = {}; store.best = 0; store.seen = {}; store.tick = 0; store.excl = {}; store.exclVT = {};
   session.ok = session.all = session.streak = 0;
-  save(); renderStats();
+  buildSession(); save(); renderStats(); nextQuestion({ noFocus: COARSE });
+  toast("Postępy wyzerowane. Zestawy czasowników zostały.");
 });
 input.addEventListener("keydown", ev => {
   if (ev.key === "Enter") {
@@ -1925,6 +2107,9 @@ input.addEventListener("keydown", ev => {
 input.addEventListener("input", () => input.classList.remove("ok", "bad", "warn"));
 input.addEventListener("beforeinput", ev => { if (answered) ev.preventDefault(); });
 document.addEventListener("keydown", ev => {
+  if (ev.key === "Enter" && $("quiz").classList.contains("done") && !$("tab-practice").classList.contains("hidden") && !document.querySelector(".modal-bg")) {
+    ev.preventDefault(); newSession(false); return;
+  }
   if (ev.key === "Escape" && !$("tensePop").classList.contains("hidden")) { openTensePop(false); return; }
   if (ev.key === "Escape" && !$("personPop").classList.contains("hidden")) { openPersonPop(false); return; }
   if (ev.key === "Enter" && answered && document.activeElement !== input && !$("tab-practice").classList.contains("hidden")
@@ -2013,10 +2198,10 @@ function applyLayout() {
   const two = mode === 2;
   document.body.classList.toggle("two", two);
   document.body.classList.toggle("compact", mode === 3);
+  document.body.classList.toggle("one", mode === 1);
   const mv = (id, slot) => $(slot).appendChild($(id));
   if (two)              { mv("statbar", "slotTop2"); mv("modes", "slotTop2"); mv("feedback", "slotFb2"); mv("tableBox", "slotTable2"); }
-  else if (mode === 3) { mv("modes", "slotBottom"); mv("statbar", "slotBottom"); mv("feedback", "slotFb"); mv("tableBox", "slotTable"); }
-  else                 { mv("statbar", "slotTop");  mv("modes", "slotTop");  mv("feedback", "slotFb");  mv("tableBox", "slotTable"); }
+  else                 { mv("modes", "slotBottom"); mv("statbar", "slotBottom"); mv("feedback", "slotFb"); mv("tableBox", "slotTable"); }   // 1 kol. i kompakt: ustawienia pod zadaniem
   document.querySelectorAll("#layoutSw button").forEach(b => b.classList.toggle("on", Number(b.dataset.l) === mode));
   updateAnswerHint();
 }
@@ -2131,8 +2316,147 @@ document.querySelectorAll("#genderSw button").forEach(b => b.addEventListener("c
 }));
 applyGender();
 
+/* ---------- pasek postępu sesji ---------- */
+function renderProgress() {
+  const c = sessionCounts(), s = S();
+  if (!c.n) { $("sessBar").classList.add("hidden"); return; }
+  $("sessBar").classList.remove("hidden");
+  const w = x => (100 * x / c.n).toFixed(3) + "%";
+  $("pbOk").style.width = w(c.ok);
+  $("pbSkip").style.width = w(c.skip);
+  $("pbBad").style.width = w(c.bad);
+  $("pbFixed").style.width = w(c.fixed);
+  const e = s.deck[s.pos];
+  let label;
+  if (sessionDone()) label = "Sesja zakończona · " + c.n + " zadań";
+  else if (e && e.r) label = "Powtórka błędu" + (c.repLeft > 1 ? " · zostało " + c.repLeft : "");
+  else label = "Zadanie <b>" + Math.min(c.mainDone + 1, c.n) + "</b> / " + c.n + (c.repLeft ? " · +" + c.repLeft + " " + (c.repLeft === 1 ? "powtórka" : c.repLeft < 5 ? "powtórki" : "powtórek") : "");
+  $("sessLabel").innerHTML = label;
+  $("sessCounts").innerHTML = '<span class="c-ok">✓ ' + c.ok + "</span>" + (c.bad + c.fixed ? ' <span class="c-bad">✗ ' + (c.bad + c.fixed) + "</span>" : "") +
+    (c.skip ? ' <span class="c-skip">⤼ ' + c.skip + "</span>" : "");
+  document.querySelectorAll("#lenSw button").forEach(b => b.classList.toggle("on", b.dataset.l === String(settings.sessionLen)));
+  const pool = activePool().length;
+  document.querySelectorAll("#lenSw button").forEach(b => {
+    b.title = b.dataset.l === "all" ? "Wszystkie zadania z bieżących ustawień: " + pool : (Number(b.dataset.l) >= pool ? "Pula ma tylko " + pool + " zadań — sesja obejmie wszystkie" : b.dataset.l + " różnych zadań");
+  });
+}
+document.querySelectorAll("#lenSw button").forEach(b => b.addEventListener("click", async () => {
+  const v = b.dataset.l === "all" ? "all" : Number(b.dataset.l);
+  if (v === settings.sessionLen) return;
+  const c = sessionCounts();
+  if (c.mainDone > 0 && !sessionDone() && !(await askConfirm("Zmiana długości zaczyna nową sesję. Postęp bieżącej sesji zostanie porzucony.", "Zmień"))) return;
+  settings.sessionLen = v;
+  persist(); renderStats(); nextQuestion({ noFocus: COARSE });   // nowa długość = nowa sesja
+}));
+async function newSession(ask) {
+  const c = sessionCounts();
+  if (ask && c.mainDone > 0 && !sessionDone() && !(await askConfirm("Zacząć nową sesję? Postęp bieżącej sesji zostanie porzucony.", "Nowa sesja"))) return;
+  buildSession(); renderStats(); nextQuestion({ noFocus: COARSE });
+}
+$("newSessBtn").addEventListener("click", () => newSession(true));
+
+/* ---------- koniec sesji: podsumowanie ---------- */
+function renderSummary() {
+  const c = sessionCounts(), s = S();
+  const wrong = Object.entries(s.res).filter(([, v]) => v === "bad" || v === "fixed").map(([k]) => k);
+  const fem = settings.gender === "f";
+  const list = wrong.map(k => {
+    const [inf, t, p] = k.split("|");
+    const v = VERB_BY_INF[inf], q = Number(p);
+    return '<li class="' + (s.res[k] === "fixed" ? "fx" : "bd") + '"><span class="tdot" style="background:var(--t-' + t + '-fill)"></span><b>' +
+      esc(fullForm(q, fem, t, answerFor(v, t, q, fem).shown)) + "</b> <span>" + esc(inf + " · " + TENSE_BY_ID[t].fr) + "</span></li>";
+  }).join("");
+  const first = c.n - c.skip;
+  $("summary").innerHTML =
+    '<div class="sum-h">Sesja zakończona 🎉</div>' +
+    '<div class="sum-big">' + c.ok + " / " + first + ' <span>dobrze za pierwszym razem (' + pct(c.ok, first) + "%)</span></div>" +
+    '<ul class="sum-stats">' +
+    "<li>Błędy: <b>" + (c.bad + c.fixed) + "</b>" + (c.bad + c.fixed ? " — poprawione w tej sesji: <b>" + c.fixed + "</b>" : "") + "</li>" +
+    (c.skip ? "<li>Pominięte (za łatwe): <b>" + c.skip + "</b></li>" : "") +
+    (wrong.length ? "<li>Pomylone formy wrócą w kolejnych sesjach, aż odpowiesz na nie poprawnie dwa razy.</li>" : "") +
+    "</ul>" +
+    (wrong.length ? '<div class="sum-sub">Pomylone formy</div><ul class="sum-list">' + list + "</ul>" : "") +
+    '<button class="primary sum-btn" id="sumNew">Nowa sesja →</button>';
+  $("sumNew").addEventListener("click", () => newSession(false));
+}
+
+/* ---------- pomijanie zadań „za łatwych” (trwale, z możliwością cofnięcia) ---------- */
+function toastAction(msg, label, fn) {
+  const t = $("toast");
+  t.innerHTML = "";
+  t.appendChild(document.createTextNode(msg + " "));
+  const b = document.createElement("button");
+  b.className = "toast-act"; b.textContent = label;
+  b.addEventListener("click", () => { t.classList.add("hidden"); fn(); });
+  t.appendChild(b);
+  t.classList.remove("hidden");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add("hidden"), 6000);
+}
+function exclLabel(k) {
+  const parts = k.split("|");
+  if (parts.length === 2) return parts[0] + " · " + TENSE_BY_ID[parts[1]].fr + " (wszystkie osoby)";
+  const [inf, t, p] = parts;
+  return fullForm(Number(p), settings.gender === "f", t, answerFor(VERB_BY_INF[inf], t, Number(p), settings.gender === "f").shown) + " (" + TENSE_BY_ID[t].fr + ")";
+}
+// usuń z talii przyszłe wystąpienia; zwraca usunięte wpisy (do cofnięcia)
+function dropFromDeck(match) {
+  const s = S(), removed = [];
+  for (let i = s.deck.length - 1; i >= s.pos; i--) if (match(s.deck[i].k)) removed.unshift(s.deck.splice(i, 1)[0]);
+  return removed;
+}
+function skipCurrent(whole) {
+  if (!current) return;
+  const s = S(), key = current.key, vt = vtOf(key);
+  const match = whole ? (k => vtOf(k) === vt) : (k => k === key);
+  if (whole) store.exclVT[vt] = 1; else store.excl[key] = 1;
+  const removed = dropFromDeck(match);
+  const prevRes = {};
+  for (const e of removed) if (!e.r) { prevRes[e.k] = s.res[e.k]; s.res[e.k] = "skip"; }
+  if (answered && (s.res[key] === "bad")) { prevRes[key] = "bad"; s.res[key] = "skip"; }   // pominięty po błędzie: nie zostaje „czerwony”
+  for (const k of Object.keys(s.res)) if (match(k) && s.res[k] === "bad") { prevRes[k] = prevRes[k] || "bad"; s.res[k] = "skip"; }
+  save(); renderStats();
+  const label = exclLabel(whole ? vt : key);
+  toastAction("Pominięto na stałe: " + label + ".", "Cofnij", () => {
+    if (whole) delete store.exclVT[vt]; else delete store.excl[key];
+    const s2 = S();
+    s2.deck.splice(s2.pos, 0, ...removed);
+    for (const [k, v] of Object.entries(prevRes)) { if (v) s2.res[k] = v; else delete s2.res[k]; }
+    save(); renderStats(); nextQuestion({ noFocus: COARSE });
+  });
+  if (!answered) nextQuestion({ noFocus: COARSE });
+  else { renderProgress(); $("skipBtn").classList.add("hidden"); }
+}
+$("skipBtn").addEventListener("click", () => skipCurrent(false));
+
+/* ---------- statystyki: pokrycie, wykluczenia, reset ---------- */
+function renderCoverage() {
+  const pool = activePool();
+  const seenPool = pool.filter(k => k in store.seen).length;
+  const allSeen = Object.keys(store.seen).length;
+  const total = VERBS.length * TENSES.length * 6;
+  const due = pool.filter(k => store.err[k] > 0).length;
+  $("coverage").innerHTML =
+    '<div class="cov"><div class="cov-n">Przećwiczone formy — bieżące ustawienia</div><div class="cov-v">' + seenPool + " / " + pool.length + "</div>" +
+    '<div class="bar"><i style="width:' + pct(seenPool, pool.length) + '%;background:var(--accent)"></i></div></div>' +
+    '<div class="cov"><div class="cov-n">Przećwiczone formy — wszystkie</div><div class="cov-v">' + allSeen + " / " + total + "</div>" +
+    '<div class="bar"><i style="width:' + pct(allSeen, total) + '%;background:var(--accent)"></i></div></div>' +
+    '<div class="cov"><div class="cov-n">Do powtórki (bieżące ustawienia)</div><div class="cov-v">' + due + "</div></div>";
+  const ex = Object.keys(store.exclVT).sort().concat(Object.keys(store.excl).sort());
+  $("exclBox").innerHTML = ex.length
+    ? '<ul class="excl">' + ex.map(k => '<li><span>' + esc(exclLabel(k)) + '</span><button data-k="' + esc(k) + '">Przywróć</button></li>').join("") + "</ul>" +
+      '<button id="exclAll">Przywróć wszystkie (' + ex.length + ")</button>"
+    : '<p class="muted">Nic nie jest pominięte. Przyciskiem „🙈 Za łatwe” przy zadaniu usuniesz z ćwiczeń formę, która jest dla Ciebie za łatwa.</p>';
+}
+$("exclBox").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.id === "exclAll") { store.excl = {}; store.exclVT = {}; }
+  else { delete store.excl[b.dataset.k]; delete store.exclVT[b.dataset.k]; }
+  save(); renderStats();
+  toast("Przywrócone formy pojawią się w kolejnych sesjach.");
+});
+
 /* ---------- wersja ---------- */
-const APP_VERSION = "0.9.0", APP_DATE = "2026-12-07";
+const APP_VERSION = "0.10.0", APP_DATE = "2026-12-08";
 $("appVer").textContent = APP_VERSION;
 $("appDate").textContent = APP_DATE;
 
